@@ -1,0 +1,73 @@
+<div class="page">
+  <header class="page-header">
+    <div class="col gap-4">
+      <span class="overline">Gestão · Eventos</span>
+      <h1 class="display-l">{{ id() ? 'Editar evento' : 'Novo evento' }}</h1>
+    </div>
+    <div class="acoes">
+      @if (id()) { <button class="btn btn-danger" (click)="excluir()">Excluir</button> }
+      <a class="btn btn-ghost" routerLink="/eventos">Cancelar</a>
+      <button class="btn btn-primary" (click)="salvar()" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </div>
+  </header>
+
+  <div class="alert alert-info"><span class="icone">i</span>
+    Só Pastor, Secretaria e Líderes cadastram cultos e eventos. Coordenadores e voluntários só veem a programação.</div>
+  @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span>{{ erro() }}</div> }
+
+  <div class="row stack-md">
+    <section class="card grow form">
+      <h3 class="title">Dados do evento</h3>
+      <div class="field"><span>Tipo</span>
+        <div class="seg">
+          @for (t of TIPOS; track t.valor) {
+            <button type="button" [class.on]="tipo === t.valor" (click)="tipo = t.valor">{{ t.nome }}</button>
+          }
+        </div>
+      </div>
+      <label class="field"><span>Nome</span><input [(ngModel)]="titulo" placeholder="Ex.: Culto de Natal" /></label>
+      <div class="row stack-sm">
+        <label class="field grow"><span>Data</span><input type="date" [(ngModel)]="dataEv" /></label>
+        <label class="field grow"><span>Início</span><input type="time" [(ngModel)]="inicio" /></label>
+        <label class="field grow"><span>Término</span><input type="time" [(ngModel)]="fim" /></label>
+      </div>
+      <div class="row stack-sm">
+        <label class="field grow"><span>Local</span><input [(ngModel)]="local" /></label>
+        <label class="field grow"><span>Prazo para montar as escalas</span><input type="date" [(ngModel)]="prazo" /></label>
+      </div>
+      <label class="field"><span>Descrição (opcional)</span><textarea [(ngModel)]="descricao"></textarea></label>
+
+      <h3 class="title">Departamentos que vão servir</h3>
+      <div class="deps">
+        @for (d of deps(); track d.dep.id) {
+          <div class="dep" [class.on]="d.marcado">
+            <button type="button" class="check" (click)="alternar(d)" [attr.aria-pressed]="d.marcado">@if (d.marcado) { ✓ }</button>
+            <span class="col gap-4 grow" (click)="alternar(d)">
+              <span class="strong">{{ d.dep.nome }}</span>
+              <span class="caption muted">Coord.: {{ coordenador(d.dep) }}</span>
+            </span>
+            @if (d.marcado) {
+              <label class="vagas caption"><input type="number" min="0" [ngModel]="d.vagas" (ngModelChange)="mudarVagas(d, $event)" /> vagas</label>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <aside class="card side">
+      <h3 class="title">Depois de salvar</h3>
+      <ol class="passos">
+        <li><span class="strong">Evento entra na programação</span><span class="caption muted">Aparece para todos no calendário.</span></li>
+        <li><span class="strong">Coordenadores montam a escala</span><span class="caption muted">Cada coordenador marcado escala a sua equipe{{ prazo ? ' até o prazo' : '' }}.</span></li>
+        <li><span class="strong">Líder e supervisor acompanham</span><span class="caption muted">Veem na programação quais departamentos já fecharam.</span></li>
+        <li><span class="strong">Voluntários confirmam</span><span class="caption muted">Cada pessoa confirma presença ou avisa que não pode.</span></li>
+      </ol>
+      <div class="box col gap-4">
+        <span class="overline">{{ id() ? 'Cadastrado por' : 'Será cadastrado por' }}</span>
+        <span class="strong">{{ id() ? nome(criadoPor()) : quemSou() }}</span>
+      </div>
+    </aside>
+  </div>
+</div>

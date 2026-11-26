@@ -1,0 +1,14 @@
+.cadeia { display: flex; align-items: stretch; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.nivel {
+  flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px;
+  background: rgba(255, 107, 26, calc(.05 + var(--n) * .05));
+  border: 1px solid rgba(255, 107, 26, calc(.2 + var(--n) * .12));
+}
+.nome-nivel { font-family: var(--display); font-size: 18px; line-height: 22px; text-transform: uppercase; }
+.seta { align-self: center; color: var(--primary); font-weight: 700; }
+.filtro { width: 200px; }
+.mini { padding: 6px 10px; font-size: 13px; width: auto; min-width: 140px; }
+.inativo { opacity: .5; }
+.permissoes { width: 440px; }
+.permissoes td:not(:first-child), .permissoes th:not(:first-child) { text-align: center; padding: 8px 4px; }
+@media (max-width: 720px) { .filtro { width: 100%; } }

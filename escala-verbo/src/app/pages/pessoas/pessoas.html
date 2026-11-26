@@ -1,0 +1,104 @@
+<div class="page">
+  <header class="page-header">
+    <div class="col gap-4">
+      <span class="overline">Gestão</span>
+      <h1 class="display-l">Pessoas e cargos</h1>
+    </div>
+  </header>
+
+  @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span>{{ erro() }}</div> }
+
+  <section class="card">
+    <h3 class="title">Hierarquia</h3>
+    <div class="cadeia">
+      @for (c of hierarquia; track c.valor; let i = $index, last = $last) {
+        <div class="nivel" [style.--n]="i">
+          <div class="row between center"><span class="nome-nivel">{{ c.nome }}</span><span class="caption c-primary-2">{{ contagem().get(c.valor) ?? 0 }}</span></div>
+          <span class="caption muted">{{ c.descricao }}</span>
+        </div>
+        @if (!last) { <span class="seta">→</span> }
+      }
+    </div>
+    <div class="row gap-8 center wrap">
+      <span class="badge b-reuniao">Secretaria</span>
+      <span class="caption muted">Fora da hierarquia: apoio administrativo. Cadastra cultos, eventos, departamentos e define cargos.</span>
+    </div>
+  </section>
+
+  <div class="row stack-md">
+    <section class="card grow">
+      <div class="row gap-12 wrap center">
+        <h3 class="title grow">Pessoas ({{ lista().length }})</h3>
+        <input class="input filtro" placeholder="Buscar nome ou e-mail…" [ngModel]="busca()" (ngModelChange)="busca.set($event)" />
+        <select class="input filtro" [ngModel]="filtroCargo()" (ngModelChange)="filtroCargo.set($event)">
+          <option value="">Todos os cargos</option>
+          @for (c of CARGOS; track c.valor) { <option [value]="c.valor">{{ c.nome }}</option> }
+        </select>
+      </div>
+      @if (!auth.podeDefinirCargos()) {
+        <span class="caption muted">Só Pastor ou Secretaria mudam cargos. Novas pessoas entram como Voluntário ao criar a conta.</span>
+      }
+      <div class="scroll-x">
+        <table class="table">
+          <thead><tr>
+            <th class="overline">Nome</th><th class="overline">Cargo</th>
+            <th class="overline">Departamentos</th><th class="overline">Responde a</th>
+          </tr></thead>
+          <tbody>
+            @for (m of lista(); track m.id) {
+              <tr [class.inativo]="!m.ativo">
+                <td>
+                  <div class="row gap-12 center">
+                    <span class="avatar">{{ iniciais(m.nome) }}</span>
+                    <span class="col gap-4"><span class="strong">{{ m.nome }}</span><span class="caption muted">{{ m.email }}</span></span>
+                  </div>
+                </td>
+                <td>
+                  @if (auth.podeDefinirCargos()) {
+                    <select class="input mini" [ngModel]="m.cargo" (ngModelChange)="atualizar(m, { cargo: $event })">
+                      @for (c of CARGOS; track c.valor) { <option [value]="c.valor">{{ c.nome }}</option> }
+                    </select>
+                  } @else {
+                    <span class="badge {{ COR_CARGO[m.cargo] }}">{{ nomeCargo(m.cargo) }}</span>
+                  }
+                </td>
+                <td class="caption">{{ departamentosDe(m) }}</td>
+                <td>
+                  @if (auth.podeDefinirCargos() && m.cargo !== 'pastor' && m.cargo !== 'secretaria') {
+                    <select class="input mini" [ngModel]="m.superior_id" (ngModelChange)="atualizar(m, { superior_id: $event || null })">
+                      <option [ngValue]="null">—</option>
+                      @for (s of superiores(m); track s.id) { <option [ngValue]="s.id">{{ s.nome }} ({{ nomeCargo(s.cargo) }})</option> }
+                    </select>
+                  } @else {
+                    <span class="caption">{{ nome(m.superior_id) }}</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card side permissoes">
+      <h3 class="title">Quem pode fazer o quê</h3>
+      <table class="table">
+        <thead><tr>
+          <th class="overline">Ação</th>
+          <th class="overline" title="Voluntário">Vol</th><th class="overline" title="Coordenador">Coo</th>
+          <th class="overline" title="Líder">Líd</th><th class="overline" title="Supervisor">Sup</th>
+          <th class="overline" title="Pastor">Pas</th><th class="overline" title="Secretaria">Sec</th>
+        </tr></thead>
+        <tbody>
+          @for (p of permissoes; track p.acao) {
+            <tr>
+              <td class="caption">{{ p.acao }}</td>
+              @for (v of p.v; track $index) { <td class="caption strong" [class.c-success]="v === 'sim'" [class.muted]="v !== 'sim'">{{ v }}</td> }
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="box caption muted">Coordenador e líder só mexem nos departamentos que são deles. Para liberar o Supervisor a cadastrar eventos, veja o README.</div>
+    </section>
+  </div>
+</div>

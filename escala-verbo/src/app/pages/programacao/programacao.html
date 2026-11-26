@@ -1,0 +1,92 @@
+<div class="page">
+  <header class="page-header">
+    <div class="col gap-4">
+      <span class="overline">Cultos e eventos</span>
+      <h1 class="display-l">Programação</h1>
+    </div>
+    <div class="acoes">
+      <div class="seg">
+        <button [class.on]="filtro() === 'todos'" (click)="filtro.set('todos')">Todos</button>
+        <button [class.on]="filtro() === 'culto'" (click)="filtro.set('culto')">Cultos</button>
+        <button [class.on]="filtro() === 'evento'" (click)="filtro.set('evento')">Eventos</button>
+      </div>
+      @if (auth.podeCadastrarEvento()) {
+        <a class="btn btn-primary" routerLink="/eventos/novo">+ Novo evento</a>
+      }
+    </div>
+  </header>
+
+  @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span>{{ erro() }}</div> }
+
+  <div class="row stack-md">
+    <section class="card grow cal">
+      <div class="row between center">
+        <div class="row center gap-16">
+          <button class="btn btn-ghost btn-sm" (click)="mudarMes(-1)" aria-label="Mês anterior">‹</button>
+          <span class="display-m">{{ tituloMes() }}</span>
+          <button class="btn btn-ghost btn-sm" (click)="mudarMes(1)" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="row gap-8 legenda"><span class="badge b-culto">Culto</span><span class="badge b-evento">Evento</span></div>
+      </div>
+
+      <div class="grade">
+        @for (s of semana; track s) { <span class="overline cab">{{ s }}</span> }
+        @for (d of dias(); track d) {
+          <button class="dia" [class.fora]="!ehMes(d)" [class.sel]="d === diaSel()" (click)="diaSel.set(d)">
+            <span class="strong">{{ numDia(d) }}</span>
+            @for (c of porDia().get(d) ?? []; track c.id) {
+              <span class="evt" [class.especial]="c.tipo !== 'culto'">
+                {{ hora(c.inicio) }} {{ c.tipo === 'culto' ? 'Culto' : c.titulo }}
+              </span>
+            }
+          </button>
+        }
+      </div>
+    </section>
+
+    <aside class="card side">
+      <div class="col gap-4">
+        <span class="overline">Dia selecionado</span>
+        <span class="display-m">{{ diaSelLongo() }}</span>
+      </div>
+
+      @for (c of doDia(); track c.id) {
+        <div class="box col">
+          <div class="row between center gap-8">
+            <span class="col gap-4">
+              <span class="strong">{{ c.titulo }}</span>
+              <span class="caption muted">{{ hora(c.inicio) }} às {{ hora(c.fim) }} · {{ tipoNome(c.tipo) }}</span>
+            </span>
+            @if (cobertura(c).length) {
+              <span class="badge" [class.b-confirmado]="percentual(c) === 100" [class.b-pendente]="percentual(c) < 100">
+                {{ percentual(c) }}% escalado
+              </span>
+            }
+          </div>
+          @if (c.descricao) { <span class="caption muted">{{ c.descricao }}</span> }
+          @for (x of cobertura(c); track x.nome) {
+            <div class="col gap-4">
+              <div class="row between caption">
+                <span class="muted">{{ x.nome }}</span>
+                <span [class.c-warning]="x.escalados < x.vagas">{{ x.escalados }}/{{ x.vagas }}</span>
+              </div>
+              <div class="bar" [class.incompleta]="x.escalados < x.vagas">
+                <i [style.width.%]="x.vagas ? (min(x.escalados, x.vagas) / x.vagas) * 100 : 0"></i>
+              </div>
+            </div>
+          }
+          <div class="row gap-8 wrap">
+            @if (auth.acessoCoordenacao()) {
+              <a class="btn btn-secondary btn-sm" routerLink="/montar-escala" [queryParams]="{ culto: c.id }">Abrir escala</a>
+            }
+            @if (auth.podeCadastrarEvento()) {
+              <a class="btn btn-ghost btn-sm" [routerLink]="['/eventos', c.id]">Editar</a>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="vazio">Nada programado neste dia.</div>
+      }
+    </aside>
+  </div>
+</div>

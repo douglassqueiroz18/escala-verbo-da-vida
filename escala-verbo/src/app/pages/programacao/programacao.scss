@@ -1,0 +1,23 @@
+.grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cab { padding: 4px 8px; }
+.dia {
+  min-height: 108px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: left;
+  padding: 8px; border-radius: 10px; background: var(--surface-2); border: 1.5px solid transparent; cursor: pointer;
+}
+.dia:hover { border-color: var(--border); }
+.dia.fora { background: rgba(31, 31, 37, .3); color: var(--muted); }
+.dia.sel { background: rgba(255, 107, 26, .08); border-color: var(--primary); color: var(--primary-2); }
+.evt {
+  font-size: 12px; line-height: 16px; font-weight: 500; padding: 3px 6px; border-radius: 6px;
+  background: rgba(255, 107, 26, .18); color: var(--primary-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.evt.especial { background: rgba(214, 31, 122, .18); color: var(--accent); }
+.side { width: 380px; }
+
+@media (max-width: 720px) {
+  .cal { padding: 12px; }
+  .grade { gap: 3px; }
+  .dia { min-height: 56px; padding: 4px; }
+  .evt { font-size: 0; padding: 0; height: 6px; }
+  .legenda { display: none; }
+}

@@ -1,0 +1,396 @@
+-- =====================================================================
+-- Escala · Verbo da Vida Três Lagoas — banco de dados (Supabase)
+-- Rode este arquivo INTEIRO no Supabase: SQL Editor > New query > Run.
+-- Pode rodar de novo sem quebrar (usa "if not exists" / "or replace").
+-- =====================================================================
+
+create extension if not exists pgcrypto;
+
+-- ---------------------------------------------------------------------
+-- Tipos
+-- ---------------------------------------------------------------------
+do $$ begin
+  create type cargo as enum ('voluntario','coordenador','lider','supervisor','pastor','secretaria');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type tipo_culto as enum ('culto','evento','reuniao');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type status_escala as enum ('pendente','confirmado','recusado');
+exception when duplicate_object then null; end $$;
+
+-- ---------------------------------------------------------------------
+-- Tabelas
+-- ---------------------------------------------------------------------
+
+-- Hierarquia: voluntario -> coordenador -> lider -> supervisor -> pastor
+-- secretaria = apoio administrativo, fora da hierarquia.
+create table if not exists membros (
+  id           uuid primary key references auth.users(id) on delete cascade,
+  nome         text not null,
+  email        text not null unique,
+  telefone     text,
+  cargo        cargo not null default 'voluntario',
+  superior_id  uuid references membros(id) on delete set null, -- a quem responde
+  ativo        boolean not null default true,
+  criado_em    timestamptz not null default now()
+);
+
+create table if not exists departamentos (
+  id              uuid primary key default gen_random_uuid(),
+  nome            text not null unique,
+  coordenador_id  uuid references membros(id) on delete set null, -- 1 coordenador por departamento
+  lider_id        uuid references membros(id) on delete set null, -- líder responsável
+  vagas_padrao    int not null default 0,                          -- vagas sugeridas em cada culto
+  criado_em       timestamptz not null default now()
+);
+
+-- Funções dentro do departamento (Vocal, Violão, Projeção...)
+create table if not exists funcoes (
+  id               uuid primary key default gen_random_uuid(),
+  departamento_id  uuid not null references departamentos(id) on delete cascade,
+  nome             text not null,
+  unique (departamento_id, nome)
+);
+
+-- Quem faz parte de cada equipe
+create table if not exists membro_departamentos (
+  membro_id        uuid not null references membros(id) on delete cascade,
+  departamento_id  uuid not null references departamentos(id) on delete cascade,
+  primary key (membro_id, departamento_id)
+);
+
+-- Cultos e eventos da programação
+create table if not exists cultos (
+  id            uuid primary key default gen_random_uuid(),
+  titulo        text not null,
+  tipo          tipo_culto not null default 'culto',
+  inicio        timestamptz not null,
+  fim           timestamptz not null,
+  local         text,
+  descricao     text,
+  prazo_escala  date,
+  criado_por    uuid references membros(id) on delete set null default auth.uid(),
+  criado_em     timestamptz not null default now(),
+  check (fim > inicio)
+);
+create index if not exists cultos_inicio_idx on cultos (inicio);
+
+-- Departamentos que servem em cada culto e quantas vagas
+create table if not exists culto_departamentos (
+  culto_id         uuid not null references cultos(id) on delete cascade,
+  departamento_id  uuid not null references departamentos(id) on delete cascade,
+  vagas            int not null default 0,
+  primary key (culto_id, departamento_id)
+);
+
+-- A escala em si
+create table if not exists escalas (
+  id               uuid primary key default gen_random_uuid(),
+  culto_id         uuid not null references cultos(id) on delete cascade,
+  departamento_id  uuid not null references departamentos(id) on delete cascade,
+  membro_id        uuid not null references membros(id) on delete cascade,
+  funcao           text not null,
+  status           status_escala not null default 'pendente',
+  motivo_recusa    text,
+  criado_por       uuid references membros(id) on delete set null default auth.uid(),
+  criado_em        timestamptz not null default now(),
+  -- REGRA: a pessoa serve em UM departamento por culto
+  constraint um_departamento_por_culto unique (culto_id, membro_id)
+);
+create index if not exists escalas_membro_idx on escalas (membro_id);
+
+-- Dias em que a pessoa avisou que não pode servir
+create table if not exists indisponibilidades (
+  id         uuid primary key default gen_random_uuid(),
+  membro_id  uuid not null references membros(id) on delete cascade default auth.uid(),
+  data       date not null,
+  motivo     text,
+  unique (membro_id, data)
+);
+
+-- ---------------------------------------------------------------------
+-- Funções de permissão (usadas nas regras de segurança)
+-- ---------------------------------------------------------------------
+create or replace function public.tem_cargo(variadic cargos cargo[])
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select m.cargo = any(cargos) from membros m where m.id = auth.uid() and m.ativo), false)
+$$;
+
+-- Quem cadastra cultos e eventos: Pastor, Secretaria ou Líder.
+-- Para liberar o Supervisor também, acrescente 'supervisor' na lista abaixo.
+create or replace function public.pode_cadastrar_evento()
+returns boolean language sql stable security definer set search_path = public as $$
+  select tem_cargo('lider','pastor','secretaria')
+$$;
+
+-- Quem monta a escala de um departamento:
+-- coordenador dele, líder dele, supervisor do líder dele, ou pastor.
+create or replace function public.pode_editar_escala(dep uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1
+    from departamentos d
+    join membros eu on eu.id = auth.uid() and eu.ativo
+    left join membros l on l.id = d.lider_id
+    where d.id = dep and (
+      eu.cargo = 'pastor'
+      or d.coordenador_id = eu.id
+      or d.lider_id = eu.id
+      or (eu.cargo = 'supervisor' and l.superior_id = eu.id)
+    )
+  )
+$$;
+
+-- Quem administra um departamento (nome, coordenador, líder)
+create or replace function public.gerencia_departamento(dep uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select tem_cargo('pastor','secretaria','supervisor')
+      or exists (select 1 from departamentos d where d.id = dep and d.lider_id = auth.uid())
+$$;
+
+-- Quem mexe na equipe (pessoas e funções) de um departamento
+create or replace function public.pode_editar_equipe(dep uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select gerencia_departamento(dep)
+      or exists (select 1 from departamentos d where d.id = dep and d.coordenador_id = auth.uid())
+$$;
+
+-- ---------------------------------------------------------------------
+-- Gatilhos
+-- ---------------------------------------------------------------------
+
+-- Cria o membro automaticamente quando alguém cria conta (e-mail ou Google)
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into membros (id, nome, email)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'nome', new.raw_user_meta_data->>'full_name',
+             new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
+    new.email
+  )
+  on conflict (id) do nothing;
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Só Pastor ou Secretaria mudam cargo, superior e status ativo
+create or replace function public.proteger_cargo()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null
+     and (new.cargo is distinct from old.cargo
+          or new.superior_id is distinct from old.superior_id
+          or new.ativo is distinct from old.ativo)
+     and not tem_cargo('pastor','secretaria') then
+    raise exception 'SEM_PERMISSAO: só Pastor ou Secretaria podem mudar cargos.';
+  end if;
+  new.email := old.email;
+  return new;
+end $$;
+
+drop trigger if exists trg_proteger_cargo on membros;
+create trigger trg_proteger_cargo
+  before update on membros
+  for each row execute function public.proteger_cargo();
+
+-- Regra de conflito: ninguém serve em dois lugares ao mesmo tempo.
+-- Cobre o mesmo culto (outro departamento) e cultos/eventos com horário sobreposto.
+create or replace function public.validar_escala()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  c      cultos;
+  outro  record;
+begin
+  -- Voluntário comum: só pode confirmar/recusar a própria escala
+  if tg_op = 'UPDATE' and auth.uid() is not null and not pode_editar_escala(old.departamento_id) then
+    if old.membro_id <> auth.uid()
+       or new.culto_id <> old.culto_id
+       or new.departamento_id <> old.departamento_id
+       or new.membro_id <> old.membro_id
+       or new.funcao <> old.funcao then
+      raise exception 'SEM_PERMISSAO: você só pode confirmar ou recusar a sua própria escala.';
+    end if;
+    return new;
+  end if;
+
+  select * into c from cultos where id = new.culto_id;
+
+  select d.nome as dep, o.titulo
+    into outro
+  from escalas e
+  join cultos o        on o.id = e.culto_id
+  join departamentos d on d.id = e.departamento_id
+  where e.membro_id = new.membro_id
+    and e.id <> new.id
+    and tstzrange(o.inicio, o.fim) && tstzrange(c.inicio, c.fim)
+  limit 1;
+
+  if found then
+    raise exception 'CONFLITO_HORARIO: % já está escalado(a) em % neste horário (%).',
+      (select nome from membros where id = new.membro_id), outro.dep, outro.titulo;
+  end if;
+
+  return new;
+end $$;
+
+drop trigger if exists trg_validar_escala on escalas;
+create trigger trg_validar_escala
+  before insert or update on escalas
+  for each row execute function public.validar_escala();
+
+-- ---------------------------------------------------------------------
+-- Gerar cultos fixos: Quinta 20h · Domingo 10h · Domingo 19h
+-- Uso: select gerar_cultos_padrao(current_date, current_date + 60);
+-- ---------------------------------------------------------------------
+create or replace function public.criar_culto_padrao(p_titulo text, p_inicio timestamptz, p_fim timestamptz)
+returns int language plpgsql security definer set search_path = public as $$
+declare cid uuid;
+begin
+  if exists (select 1 from cultos where inicio = p_inicio and tipo = 'culto') then
+    return 0;
+  end if;
+  insert into cultos (titulo, tipo, inicio, fim, local)
+  values (p_titulo, 'culto', p_inicio, p_fim, 'Templo · Av. Baldomero Leituga, 3700')
+  returning id into cid;
+  insert into culto_departamentos (culto_id, departamento_id, vagas)
+  select cid, d.id, d.vagas_padrao from departamentos d where d.vagas_padrao > 0;
+  return 1;
+end $$;
+
+create or replace function public.gerar_cultos_padrao(de date, ate date)
+returns int language plpgsql security definer set search_path = public as $$
+declare
+  d  date;
+  n  int := 0;
+  tz text := 'America/Campo_Grande';
+begin
+  if auth.uid() is not null and not pode_cadastrar_evento() then
+    raise exception 'SEM_PERMISSAO: só Pastor, Secretaria ou Líder cadastram cultos.';
+  end if;
+  for d in select generate_series(de, ate, interval '1 day')::date loop
+    if extract(dow from d) = 4 then
+      n := n + criar_culto_padrao('Culto de Quinta', (d + time '20:00') at time zone tz, (d + time '22:00') at time zone tz);
+    elsif extract(dow from d) = 0 then
+      n := n + criar_culto_padrao('Culto de Domingo', (d + time '10:00') at time zone tz, (d + time '12:00') at time zone tz);
+      n := n + criar_culto_padrao('Culto de Domingo', (d + time '19:00') at time zone tz, (d + time '21:00') at time zone tz);
+    end if;
+  end loop;
+  return n;
+end $$;
+
+revoke execute on function public.criar_culto_padrao(text, timestamptz, timestamptz) from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- Segurança (Row Level Security)
+-- ---------------------------------------------------------------------
+alter table membros              enable row level security;
+alter table departamentos        enable row level security;
+alter table funcoes              enable row level security;
+alter table membro_departamentos enable row level security;
+alter table cultos               enable row level security;
+alter table culto_departamentos  enable row level security;
+alter table escalas              enable row level security;
+alter table indisponibilidades   enable row level security;
+
+-- Recria as políticas do zero
+do $$ declare r record; begin
+  for r in select policyname, tablename from pg_policies where schemaname = 'public' loop
+    execute format('drop policy if exists %I on %I', r.policyname, r.tablename);
+  end loop;
+end $$;
+
+-- membros
+create policy membros_ler on membros for select to authenticated using (true);
+create policy membros_editar on membros for update to authenticated
+  using (id = auth.uid() or tem_cargo('pastor','secretaria'))
+  with check (id = auth.uid() or tem_cargo('pastor','secretaria'));
+
+-- departamentos
+create policy dep_ler on departamentos for select to authenticated using (true);
+create policy dep_criar on departamentos for insert to authenticated
+  with check (tem_cargo('pastor','secretaria','supervisor','lider'));
+create policy dep_editar on departamentos for update to authenticated
+  using (gerencia_departamento(id)) with check (gerencia_departamento(id));
+create policy dep_apagar on departamentos for delete to authenticated
+  using (tem_cargo('pastor','secretaria','supervisor'));
+
+-- funções e equipe
+create policy fun_ler on funcoes for select to authenticated using (true);
+create policy fun_criar on funcoes for insert to authenticated with check (pode_editar_equipe(departamento_id));
+create policy fun_apagar on funcoes for delete to authenticated using (pode_editar_equipe(departamento_id));
+
+create policy eq_ler on membro_departamentos for select to authenticated using (true);
+create policy eq_criar on membro_departamentos for insert to authenticated with check (pode_editar_equipe(departamento_id));
+create policy eq_apagar on membro_departamentos for delete to authenticated using (pode_editar_equipe(departamento_id));
+
+-- cultos e eventos
+create policy cul_ler on cultos for select to authenticated using (true);
+create policy cul_criar on cultos for insert to authenticated with check (pode_cadastrar_evento());
+create policy cul_editar on cultos for update to authenticated using (pode_cadastrar_evento()) with check (pode_cadastrar_evento());
+create policy cul_apagar on cultos for delete to authenticated using (pode_cadastrar_evento());
+
+create policy cd_ler on culto_departamentos for select to authenticated using (true);
+create policy cd_criar on culto_departamentos for insert to authenticated with check (pode_cadastrar_evento());
+create policy cd_editar on culto_departamentos for update to authenticated using (pode_cadastrar_evento()) with check (pode_cadastrar_evento());
+create policy cd_apagar on culto_departamentos for delete to authenticated using (pode_cadastrar_evento());
+
+-- escalas
+create policy esc_ler on escalas for select to authenticated using (true);
+create policy esc_criar on escalas for insert to authenticated with check (pode_editar_escala(departamento_id));
+create policy esc_editar on escalas for update to authenticated
+  using (pode_editar_escala(departamento_id) or membro_id = auth.uid())
+  with check (pode_editar_escala(departamento_id) or membro_id = auth.uid());
+create policy esc_apagar on escalas for delete to authenticated using (pode_editar_escala(departamento_id));
+
+-- indisponibilidades
+create policy ind_ler on indisponibilidades for select to authenticated using (true);
+create policy ind_criar on indisponibilidades for insert to authenticated with check (membro_id = auth.uid());
+create policy ind_apagar on indisponibilidades for delete to authenticated using (membro_id = auth.uid());
+
+-- Acesso do app às tabelas (as regras acima continuam valendo linha a linha)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on function public.gerar_cultos_padrao(date, date) to authenticated;
+revoke all on all tables in schema public from anon;
+
+-- ---------------------------------------------------------------------
+-- Dados iniciais (pode editar depois pelo sistema)
+-- ---------------------------------------------------------------------
+insert into departamentos (nome, vagas_padrao) values
+  ('Louvor', 6), ('Mídia', 3), ('Som e Iluminação', 2), ('Recepção', 6),
+  ('Kids', 4), ('Diaconato', 5), ('Intercessão', 2)
+on conflict (nome) do nothing;
+
+insert into funcoes (departamento_id, nome)
+select d.id, f.nome
+from departamentos d
+join (values
+  ('Louvor','Ministro'), ('Louvor','Vocal'), ('Louvor','Violão'), ('Louvor','Guitarra'),
+  ('Louvor','Teclado'), ('Louvor','Baixo'), ('Louvor','Bateria'),
+  ('Mídia','Projeção'), ('Mídia','Câmera'), ('Mídia','Transmissão'), ('Mídia','Fotografia'),
+  ('Som e Iluminação','Mesa de som'), ('Som e Iluminação','Iluminação'),
+  ('Recepção','Porta principal'), ('Recepção','Boas-vindas'), ('Recepção','Estacionamento'),
+  ('Kids','Sala 0–3 anos'), ('Kids','Sala 4–7 anos'), ('Kids','Sala 8–11 anos'), ('Kids','Apoio'),
+  ('Diaconato','Ceia'), ('Diaconato','Ofertório'), ('Diaconato','Apoio no culto'),
+  ('Intercessão','Intercessão')
+) as f(dep, nome) on f.dep = d.nome
+on conflict do nothing;
+
+-- Cultos fixos dos próximos 3 meses
+select gerar_cultos_padrao(current_date, current_date + 90);
+
+-- ---------------------------------------------------------------------
+-- DEPOIS de criar sua conta no sistema, rode a linha abaixo trocando o
+-- e-mail, para você virar Pastor (ou 'secretaria') e liberar a gestão:
+--
+-- update membros set cargo = 'pastor' where email = 'seu@email.com';
+-- ---------------------------------------------------------------------

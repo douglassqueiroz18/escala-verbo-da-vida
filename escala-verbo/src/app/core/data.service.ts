@@ -1,0 +1,127 @@
+import { inject, Injectable } from '@angular/core';
+import { SupabaseService } from './supabase.service';
+import {
+  Culto, CultoDepartamento, Departamento, Escala, EscalaComCulto, Funcao,
+  Indisponibilidade, Membro, MembroDepartamento, StatusEscala,
+} from './models';
+
+function ok<T>(r: { data: unknown; error: unknown }): T {
+  if (r.error) throw r.error;
+  return r.data as T;
+}
+
+@Injectable({ providedIn: 'root' })
+export class DataService {
+  private sb = inject(SupabaseService).client;
+
+  // ---------- Pessoas ----------
+  async membros(): Promise<Membro[]> {
+    return ok(await this.sb.from('membros').select('*').order('nome'));
+  }
+  async atualizarMembro(id: string, patch: Partial<Membro>) {
+    ok(await this.sb.from('membros').update(patch).eq('id', id));
+  }
+
+  // ---------- Departamentos ----------
+  async departamentos(): Promise<Departamento[]> {
+    return ok(await this.sb.from('departamentos').select('*').order('nome'));
+  }
+  async criarDepartamento(d: Partial<Departamento>): Promise<Departamento> {
+    return ok(await this.sb.from('departamentos').insert(d).select().single());
+  }
+  async atualizarDepartamento(id: string, patch: Partial<Departamento>) {
+    ok(await this.sb.from('departamentos').update(patch).eq('id', id));
+  }
+  async excluirDepartamento(id: string) {
+    ok(await this.sb.from('departamentos').delete().eq('id', id));
+  }
+  async funcoes(): Promise<Funcao[]> {
+    return ok(await this.sb.from('funcoes').select('*').order('nome'));
+  }
+  async adicionarFuncao(departamento_id: string, nome: string) {
+    ok(await this.sb.from('funcoes').insert({ departamento_id, nome }));
+  }
+  async removerFuncao(id: string) {
+    ok(await this.sb.from('funcoes').delete().eq('id', id));
+  }
+  async equipes(): Promise<MembroDepartamento[]> {
+    return ok(await this.sb.from('membro_departamentos').select('*'));
+  }
+  async adicionarNaEquipe(membro_id: string, departamento_id: string) {
+    ok(await this.sb.from('membro_departamentos').insert({ membro_id, departamento_id }));
+  }
+  async removerDaEquipe(membro_id: string, departamento_id: string) {
+    ok(await this.sb.from('membro_departamentos').delete().eq('membro_id', membro_id).eq('departamento_id', departamento_id));
+  }
+
+  // ---------- Cultos e eventos ----------
+  async cultosEntre(de: string, ate: string): Promise<Culto[]> {
+    return ok(await this.sb.from('cultos').select('*').gte('inicio', de).lt('inicio', ate).order('inicio'));
+  }
+  async culto(id: string): Promise<Culto | null> {
+    return ok(await this.sb.from('cultos').select('*').eq('id', id).maybeSingle());
+  }
+  /** Cultos cujo horário se sobrepõe ao intervalo informado. */
+  async cultosSobrepostos(inicio: string, fim: string): Promise<Culto[]> {
+    return ok(await this.sb.from('cultos').select('*').lt('inicio', fim).gt('fim', inicio));
+  }
+  async cultoDepartamentos(cultoIds: string[]): Promise<CultoDepartamento[]> {
+    if (!cultoIds.length) return [];
+    return ok(await this.sb.from('culto_departamentos').select('*').in('culto_id', cultoIds));
+  }
+  async salvarCulto(c: Partial<Culto>, deps: { departamento_id: string; vagas: number }[]): Promise<string> {
+    let id = c.id;
+    if (id) {
+      ok(await this.sb.from('cultos').update(c).eq('id', id));
+    } else {
+      const novo = ok<Culto>(await this.sb.from('cultos').insert(c).select().single());
+      id = novo.id;
+    }
+    ok(await this.sb.from('culto_departamentos').delete().eq('culto_id', id));
+    if (deps.length) {
+      ok(await this.sb.from('culto_departamentos').insert(deps.map((d) => ({ ...d, culto_id: id }))));
+    }
+    return id!;
+  }
+  async excluirCulto(id: string) {
+    ok(await this.sb.from('cultos').delete().eq('id', id));
+  }
+  async gerarCultosPadrao(de: string, ate: string): Promise<number> {
+    return ok(await this.sb.rpc('gerar_cultos_padrao', { de, ate }));
+  }
+
+  // ---------- Escalas ----------
+  async escalasDosCultos(cultoIds: string[]): Promise<Escala[]> {
+    if (!cultoIds.length) return [];
+    return ok(await this.sb.from('escalas').select('*').in('culto_id', cultoIds));
+  }
+  async minhasEscalas(membroId: string): Promise<EscalaComCulto[]> {
+    const lista = ok<EscalaComCulto[]>(
+      await this.sb.from('escalas').select('*, culto:cultos(*), departamento:departamentos(nome)').eq('membro_id', membroId),
+    );
+    return lista.sort((a, b) => a.culto.inicio.localeCompare(b.culto.inicio));
+  }
+  async adicionarEscala(e: Omit<Escala, 'id' | 'status' | 'motivo_recusa'>) {
+    ok(await this.sb.from('escalas').insert(e));
+  }
+  async removerEscala(id: string) {
+    ok(await this.sb.from('escalas').delete().eq('id', id));
+  }
+  async responderEscala(id: string, status: StatusEscala, motivo: string | null = null) {
+    ok(await this.sb.from('escalas').update({ status, motivo_recusa: motivo }).eq('id', id));
+  }
+
+  // ---------- Indisponibilidades ----------
+  async minhasIndisponibilidades(membroId: string): Promise<Indisponibilidade[]> {
+    return ok(await this.sb.from('indisponibilidades').select('*').eq('membro_id', membroId).order('data'));
+  }
+  async indisponiveisNaData(data: string): Promise<Indisponibilidade[]> {
+    return ok(await this.sb.from('indisponibilidades').select('*').eq('data', data));
+  }
+  async adicionarIndisponibilidade(data: string, motivo: string) {
+    ok(await this.sb.from('indisponibilidades').insert({ data, motivo: motivo || null }));
+  }
+  async removerIndisponibilidade(id: string) {
+    ok(await this.sb.from('indisponibilidades').delete().eq('id', id));
+  }
+}

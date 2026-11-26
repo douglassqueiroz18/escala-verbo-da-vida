@@ -1,0 +1,62 @@
+<div class="app">
+  <aside class="sidebar">
+    <a class="marca" routerLink="/inicio">
+      <span class="logo">VV</span>
+      <span class="col gap-4">
+        <span class="nome">VERBO DA VIDA</span>
+        <span class="caption muted">Três Lagoas · Escalas</span>
+      </span>
+    </a>
+
+    <nav class="menu">
+      <div class="grupo">
+        <span class="overline">Voluntário</span>
+        <a routerLink="/inicio" routerLinkActive="ativo">Início</a>
+        <a routerLink="/programacao" routerLinkActive="ativo">Programação</a>
+        <a routerLink="/minhas-escalas" routerLinkActive="ativo">Minhas escalas</a>
+      </div>
+
+      @if (auth.acessoCoordenacao()) {
+        <div class="grupo">
+          <span class="overline">Coordenação</span>
+          <a routerLink="/montar-escala" routerLinkActive="ativo">Montar escala</a>
+          <a routerLink="/equipe" routerLinkActive="ativo">Minha equipe</a>
+        </div>
+      }
+
+      @if (auth.acessoGestao()) {
+        <div class="grupo">
+          <span class="overline">Gestão</span>
+          <a routerLink="/eventos" routerLinkActive="ativo">Eventos</a>
+          <a routerLink="/departamentos" routerLinkActive="ativo">Departamentos</a>
+          <a routerLink="/pessoas" routerLinkActive="ativo">Pessoas e cargos</a>
+        </div>
+      }
+    </nav>
+
+    <div class="usuario">
+      <span class="avatar">{{ iniciais(auth.membro()?.nome) }}</span>
+      <span class="col gap-4 grow">
+        <span class="strong">{{ auth.membro()?.nome }}</span>
+        <span class="caption muted">{{ nomeCargo(auth.cargo()) }}</span>
+      </span>
+      <button class="link" (click)="sair()">Sair</button>
+    </div>
+  </aside>
+
+  <main class="conteudo">
+    <router-outlet />
+  </main>
+
+  <nav class="abas">
+    <a routerLink="/inicio" routerLinkActive="ativo"><i></i>Início</a>
+    <a routerLink="/programacao" routerLinkActive="ativo"><i></i>Programação</a>
+    <a routerLink="/minhas-escalas" routerLinkActive="ativo"><i></i>Escalas</a>
+    @if (auth.acessoCoordenacao()) {
+      <a routerLink="/montar-escala" routerLinkActive="ativo"><i></i>Montar</a>
+    }
+    @if (auth.acessoGestao()) {
+      <a routerLink="/eventos" routerLinkActive="ativo"><i></i>Gestão</a>
+    }
+  </nav>
+</div>

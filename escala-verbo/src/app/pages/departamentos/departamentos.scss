@@ -1,0 +1,4 @@
+.grid-2 { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+.vagas { width: 110px; }
+.row.stack-sm { gap: 12px; }
+@media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } .vagas { width: auto; } }

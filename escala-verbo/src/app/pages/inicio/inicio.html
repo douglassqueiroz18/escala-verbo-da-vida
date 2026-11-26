@@ -1,0 +1,90 @@
+<div class="page">
+  <header class="page-header">
+    <div class="col gap-4">
+      <span class="overline">{{ hojeLongo }}</span>
+      <h1 class="display-l">Olá, {{ primeiroNome() }}</h1>
+    </div>
+    <div class="acoes">
+      <a class="btn btn-secondary" routerLink="/minhas-escalas" fragment="ausencias">Informar indisponibilidade</a>
+      <a class="btn btn-primary" routerLink="/programacao">Ver programação</a>
+    </div>
+  </header>
+
+  @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span>{{ erro() }}</div> }
+
+  @if (carregando()) {
+    <div class="carregando">Carregando...</div>
+  } @else {
+    <div class="row stack-md">
+      @if (proxima(); as p) {
+        <section class="hero grow">
+          <div class="row gap-8 wrap">
+            <span class="badge b-{{ p.culto.tipo }}">{{ tipoNome(p.culto.tipo) }}</span>
+            <span class="badge b-{{ p.status }}">{{ p.status === 'pendente' ? 'Aguardando sua confirmação' : STATUS_NOME[p.status] }}</span>
+          </div>
+          <div class="col gap-4">
+            <span class="overline c-primary-2">Sua próxima escala</span>
+            <h2 class="display-l">{{ p.culto.titulo }}</h2>
+          </div>
+          <div class="row wrap info">
+            <div class="col gap-4"><span class="overline">Quando</span><span class="strong">{{ semanaLonga(p.culto.inicio) }}, {{ diaMes(p.culto.inicio) }} · {{ hora(p.culto.inicio) }}</span></div>
+            <div class="col gap-4"><span class="overline">Departamento</span><span class="strong">{{ p.departamento.nome }} · {{ p.funcao }}</span></div>
+            @if (p.culto.local) {
+              <div class="col gap-4"><span class="overline">Onde</span><span class="strong">{{ p.culto.local }}</span></div>
+            }
+          </div>
+          @if (p.status === 'pendente') {
+            <div class="row gap-12 wrap">
+              <button class="btn btn-primary" (click)="responder('confirmado')">Confirmar presença</button>
+              <a class="btn btn-secondary" routerLink="/minhas-escalas">Não posso ir</a>
+            </div>
+          }
+        </section>
+      } @else {
+        <section class="hero grow">
+          <span class="overline c-primary-2">Sua próxima escala</span>
+          <h2 class="display-l">Nenhuma escala por enquanto</h2>
+          <p class="muted" style="margin:0">Quando seu coordenador te escalar, ela aparece aqui.</p>
+        </section>
+      }
+
+      <div class="col resumo">
+        <div class="card grow"><span class="display-xl">{{ noMes() }}</span><span class="muted">escalas em {{ nomeMes }}</span></div>
+        <div class="card grow"><span class="display-xl" [class.c-warning]="pendentes() > 0">{{ pendentes() }}</span><span class="muted">aguardando sua confirmação</span></div>
+      </div>
+    </div>
+
+    <div class="row stack-md">
+      <section class="card grow">
+        <div class="row between center">
+          <h3 class="title">Minhas escalas</h3>
+          <a class="caption" routerLink="/minhas-escalas">Ver todas</a>
+        </div>
+        @for (e of futuras().slice(0, 4); track e.id) {
+          <app-escala-item [escala]="e" (mudou)="carregar()" />
+        } @empty {
+          <div class="vazio">Você não tem escalas futuras.</div>
+        }
+      </section>
+
+      <section class="card side">
+        <h3 class="title">Programação da semana</h3>
+        @for (c of semana(); track c.id) {
+          <div class="row gap-12 center">
+            <div class="col gap-4 hora">
+              <span class="display-m" [class.c-accent]="c.tipo !== 'culto'" [class.c-primary]="c.tipo === 'culto'">{{ hora(c.inicio) }}</span>
+              <span class="caption muted">{{ semanaCurta(c.inicio) }} {{ diaMes(c.inicio) }}</span>
+            </div>
+            <div class="col gap-4 grow">
+              <span class="strong">{{ c.titulo }}</span>
+              <span><span class="badge b-{{ c.tipo }}">{{ tipoNome(c.tipo) }}</span></span>
+            </div>
+          </div>
+          <div class="divider"></div>
+        } @empty {
+          <div class="vazio">Nada programado para os próximos dias.</div>
+        }
+      </section>
+    </div>
+  }
+</div>

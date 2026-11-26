@@ -1,0 +1,116 @@
+<div class="page">
+  <header class="page-header">
+    <div class="col gap-4">
+      <span class="overline">Coordenação</span>
+      <h1 class="display-l">Montar escala</h1>
+    </div>
+    <div class="acoes">
+      <button class="btn btn-ghost" (click)="copiarAnterior()" [disabled]="!atual()">Copiar escala anterior</button>
+      <button class="btn btn-primary" (click)="avisarEquipe()" [disabled]="!atual()">Avisar equipe no WhatsApp</button>
+    </div>
+  </header>
+
+  @if (carregando()) {
+    <div class="carregando">Carregando...</div>
+  } @else if (!cultos().length) {
+    <div class="vazio">Nenhum culto cadastrado nos próximos dias. Peça à secretaria ou ao líder para gerar a programação.</div>
+  } @else {
+    <label class="seletor">
+      @if (atual(); as c) { <span class="badge b-{{ c.tipo }}">{{ tipoNome(c.tipo) }}</span> }
+      <select class="grow" [ngModel]="cultoId()" (ngModelChange)="selecionarCulto($event)">
+        @for (c of cultos(); track c.id) {
+          <option [value]="c.id">{{ rotuloCulto(c) }}</option>
+        }
+      </select>
+    </label>
+
+    @if (alerta(); as a) {
+      <div class="alert alert-danger">
+        <span class="icone">!</span>
+        <span class="col gap-4 grow"><span class="strong">{{ a.titulo }}</span><span class="caption muted">{{ a.texto }}</span></span>
+        <button class="link c-danger" (click)="alerta.set(null)">Entendi</button>
+      </div>
+    }
+    @if (sucesso()) {
+      <div class="alert alert-ok"><span class="icone">✓</span><span class="grow">{{ sucesso() }}</span>
+        <button class="link" (click)="sucesso.set('')">Fechar</button></div>
+    }
+
+    <div class="row stack-md">
+      <div class="grid-2 grow deps">
+        @for (d of depsDoCulto(); track d.dep.id) {
+          <section class="card pad-s" [class.meu]="d.editavel">
+            <div class="row between center">
+              <h3 class="title">{{ d.dep.nome }}</h3>
+              <span class="caption" [class.c-warning]="d.escalas.length < d.vagas" [class.c-success]="d.escalas.length >= d.vagas">
+                {{ d.escalas.length }}/{{ d.vagas }} vagas
+              </span>
+            </div>
+            <div class="row gap-8 center wrap">
+              <span class="caption muted">Coordenador(a): {{ d.coordenador }}</span>
+              @if (!d.editavel) { <span class="badge b-neutro">Somente leitura</span> }
+            </div>
+
+            @for (e of d.escalas; track e.id) {
+              <div class="list-row hl" [class.apagado]="!d.editavel">
+                <span class="avatar">{{ iniciais(nome(e.membro_id)) }}</span>
+                <span class="col gap-4 grow">
+                  <span class="strong">{{ nome(e.membro_id) }}</span>
+                  <span class="caption muted">{{ e.funcao }}</span>
+                </span>
+                <span class="badge b-{{ e.status }}">{{ STATUS_NOME[e.status] }}</span>
+                @if (d.editavel) {
+                  <button class="link muted" (click)="remover(e)" title="Tirar da escala">✕</button>
+                }
+              </div>
+            }
+
+            @if (d.editavel) {
+              <button class="slot-vazio" [class.ativo]="depSel() === d.dep.id" (click)="abrirVaga(d.dep.id)">
+                <span class="caption">{{ d.escalas.length < d.vagas ? (d.vagas - d.escalas.length) + ' vaga(s) aberta(s)' : 'Equipe completa' }}</span>
+                <span class="caption c-primary-2">+ Adicionar voluntário</span>
+              </button>
+            }
+          </section>
+        }
+      </div>
+
+      <aside class="card side pad-s">
+        @if (depSelecionado(); as dep) {
+          <h3 class="title">Voluntários · {{ dep.nome }}</h3>
+          <label class="field"><span>Função</span>
+            @if (funcoesDoDep().length) {
+              <select [(ngModel)]="funcaoSel">
+                @for (f of funcoesDoDep(); track f.id) { <option [value]="f.nome">{{ f.nome }}</option> }
+              </select>
+            } @else {
+              <input [(ngModel)]="funcaoSel" placeholder="Ex.: Apoio" />
+            }
+          </label>
+          <input class="input" placeholder="Buscar por nome…" [ngModel]="busca()" (ngModelChange)="busca.set($event)" />
+          <label class="row gap-8 center caption muted">
+            <input type="checkbox" [ngModel]="todos()" (ngModelChange)="todos.set($event)" /> Mostrar pessoas de fora da equipe
+          </label>
+
+          @for (c of candidatos(); track c.membro.id) {
+            <button class="candidato" [class]="c.estado" (click)="escalar(c)">
+              <span class="avatar">{{ iniciais(c.membro.nome) }}</span>
+              <span class="col gap-4 grow">
+                <span class="strong">{{ c.membro.nome }}</span>
+              </span>
+              <span class="badge"
+                    [class.b-confirmado]="c.estado === 'livre'" [class.b-recusado]="c.estado === 'conflito'"
+                    [class.b-neutro]="c.estado === 'indisponivel' || c.estado === 'aqui'">{{ c.rotulo }}</span>
+            </button>
+          } @empty {
+            <div class="vazio">Ninguém na equipe ainda. Adicione pessoas em “Minha equipe” ou marque “Mostrar pessoas de fora da equipe”.</div>
+          }
+          <div class="box caption muted">Quem já serve em outro departamento no mesmo horário aparece bloqueado, e o sistema não deixa salvar.</div>
+        } @else {
+          <h3 class="title">Voluntários</h3>
+          <div class="vazio">Clique em “+ Adicionar voluntário” em um departamento seu para escolher quem vai servir.</div>
+        }
+      </aside>
+    </div>
+  }
+</div>

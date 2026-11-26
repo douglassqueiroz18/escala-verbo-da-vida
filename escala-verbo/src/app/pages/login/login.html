@@ -1,0 +1,88 @@
+<div class="tela">
+  <section class="destaque">
+    <div class="row center gap-12">
+      <span class="logo">VV</span>
+      <span class="col gap-4">
+        <span class="display-m">Verbo da Vida</span>
+        <span class="overline c-primary-2">Três Lagoas</span>
+      </span>
+    </div>
+
+    <div class="col gap-16 chamada">
+      <span class="overline c-primary-2">Plataforma de escalas</span>
+      <h1 class="display-xl">Uma nova experiência a cada encontro</h1>
+      <p class="muted">Veja quando você serve, confirme sua presença e acompanhe a programação de cultos e eventos da nossa casa.</p>
+    </div>
+
+    <div class="row gap-12 horarios">
+      <div class="horario"><span class="overline">Quinta</span><span class="display-m">20h</span></div>
+      <div class="horario"><span class="overline">Domingo</span><span class="display-m">10h</span></div>
+      <div class="horario"><span class="overline">Domingo</span><span class="display-m">19h</span></div>
+    </div>
+  </section>
+
+  <section class="painel">
+    <form class="form" (ngSubmit)="enviar()">
+      <h2 class="display-l">
+        @switch (modo()) {
+          @case ('entrar') { Entrar }
+          @case ('criar') { Criar conta }
+          @case ('esqueci') { Nova senha }
+        }
+      </h2>
+      <p class="muted">
+        @switch (modo()) {
+          @case ('entrar') { Use o e-mail cadastrado no seu departamento. }
+          @case ('criar') { Depois de criar a conta, peça ao seu coordenador para te colocar na equipe. }
+          @case ('esqueci') { Vamos enviar um link para você criar uma nova senha. }
+        }
+      </p>
+
+      @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span><span>{{ erro() }}</span></div> }
+      @if (aviso()) { <div class="alert alert-ok"><span class="icone">✓</span><span>{{ aviso() }}</span></div> }
+
+      @if (modo() === 'criar') {
+        <label class="field"><span>Nome completo</span>
+          <input name="nome" [(ngModel)]="nome" autocomplete="name" required />
+        </label>
+      }
+      <label class="field"><span>E-mail</span>
+        <input name="email" type="email" [(ngModel)]="email" autocomplete="email" placeholder="voce@email.com" required />
+      </label>
+      @if (modo() !== 'esqueci') {
+        <label class="field"><span>Senha</span>
+          <input name="senha" type="password" [(ngModel)]="senha" minlength="6"
+                 [autocomplete]="modo() === 'criar' ? 'new-password' : 'current-password'" required />
+        </label>
+      }
+      @if (modo() === 'entrar') {
+        <div class="row" style="justify-content: flex-end">
+          <button type="button" class="link" (click)="trocar('esqueci')">Esqueci minha senha</button>
+        </div>
+      }
+
+      <button class="btn btn-primary btn-block" type="submit" [disabled]="carregando()">
+        @if (carregando()) { Aguarde... } @else {
+          @switch (modo()) {
+            @case ('entrar') { Entrar }
+            @case ('criar') { Criar conta }
+            @case ('esqueci') { Enviar link }
+          }
+        }
+      </button>
+
+      @if (modo() !== 'esqueci') {
+        <div class="ou"><i></i><span class="caption muted">ou</span><i></i></div>
+        <button class="btn btn-secondary btn-block" type="button" (click)="google()">Entrar com Google</button>
+      }
+
+      <p class="caption muted rodape">
+        @if (modo() === 'entrar') {
+          Primeiro acesso? <button type="button" class="link" (click)="trocar('criar')">Criar conta</button>
+        } @else {
+          Já tem conta? <button type="button" class="link" (click)="trocar('entrar')">Entrar</button>
+        }
+      </p>
+    </form>
+  </section>
+</div>

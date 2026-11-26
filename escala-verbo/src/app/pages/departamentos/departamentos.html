@@ -1,0 +1,92 @@
+<div class="page">
+  <header class="page-header">
+    <div class="col gap-4">
+      <span class="overline">{{ modo() === 'equipe' ? 'Coordenação' : 'Gestão' }}</span>
+      <h1 class="display-l">{{ modo() === 'equipe' ? 'Minha equipe' : 'Departamentos' }}</h1>
+    </div>
+    @if (modo() === 'gestao' && podeCriar()) {
+      <form class="acoes" (ngSubmit)="criar()">
+        <input class="input" name="novo" [(ngModel)]="novoNome" placeholder="Nome do novo departamento" />
+        <button class="btn btn-primary" [disabled]="!novoNome.trim()">+ Criar</button>
+      </form>
+    }
+  </header>
+
+  @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span>{{ erro() }}</div> }
+  @if (msg()) { <div class="alert alert-ok"><span class="icone">✓</span>{{ msg() }}</div> }
+
+  @if (carregando()) {
+    <div class="carregando">Carregando...</div>
+  } @else {
+    <div class="grid-2">
+      @for (d of lista(); track d.id) {
+        @let gerencia = auth.gerenciaDepartamento(d);
+        @let equipe = auth.podeEditarEquipe(d);
+        <section class="card">
+          <div class="row between center">
+            <h3 class="title">{{ d.nome }}</h3>
+            @if (podeApagar() && modo() === 'gestao') {
+              <button class="link c-danger" (click)="excluir(d)">Excluir</button>
+            }
+          </div>
+
+          <div class="row stack-sm">
+            <label class="field grow"><span>Coordenador(a)</span>
+              <select [ngModel]="d.coordenador_id" (ngModelChange)="salvarCampo(d, { coordenador_id: $event || null })" [disabled]="!gerencia">
+                <option [ngValue]="null">— sem coordenador —</option>
+                @for (m of ativos(); track m.id) { <option [ngValue]="m.id">{{ m.nome }}</option> }
+              </select>
+            </label>
+            <label class="field grow"><span>Líder</span>
+              <select [ngModel]="d.lider_id" (ngModelChange)="salvarCampo(d, { lider_id: $event || null })" [disabled]="!gerencia">
+                <option [ngValue]="null">— sem líder —</option>
+                @for (m of ativos(); track m.id) { <option [ngValue]="m.id">{{ m.nome }}</option> }
+              </select>
+            </label>
+            <label class="field vagas"><span>Vagas/culto</span>
+              <input type="number" min="0" [ngModel]="d.vagas_padrao" [disabled]="!gerencia"
+                     (change)="salvarCampo(d, { vagas_padrao: +$any($event.target).value || 0 })" />
+            </label>
+          </div>
+
+          <span class="overline">Funções</span>
+          <div class="row gap-8 wrap">
+            @for (f of funcoesDe(d); track f.id) {
+              <span class="chip">{{ f.nome }} @if (equipe) { <button (click)="delFuncao(f)" title="Remover">×</button> }</span>
+            } @empty { <span class="caption muted">Nenhuma função cadastrada.</span> }
+          </div>
+          @if (equipe) {
+            <form class="row gap-8" (ngSubmit)="addFuncao(d)">
+              <input class="input grow" [name]="'f' + d.id" [(ngModel)]="novaFuncao[d.id]" placeholder="Nova função (ex.: Violão)" />
+              <button class="btn btn-secondary btn-sm">Adicionar</button>
+            </form>
+          }
+
+          <span class="overline">Equipe ({{ equipeDe(d).length }})</span>
+          <div class="col gap-8">
+            @for (m of equipeDe(d); track m.id) {
+              <div class="row center gap-12">
+                <span class="avatar">{{ iniciais(m.nome) }}</span>
+                <span class="col gap-4 grow"><span class="strong">{{ m.nome }}</span><span class="caption muted">{{ nomeCargo(m.cargo) }}</span></span>
+                @if (equipe) { <button class="link muted" (click)="delMembro(d, m)">Tirar</button> }
+              </div>
+            } @empty { <span class="caption muted">Ninguém na equipe ainda.</span> }
+          </div>
+          @if (equipe) {
+            <form class="row gap-8" (ngSubmit)="addMembro(d)">
+              <select class="input grow" [name]="'m' + d.id" [(ngModel)]="novoMembro[d.id]">
+                <option value="">Adicionar pessoa à equipe…</option>
+                @for (m of foraDaEquipe(d); track m.id) { <option [value]="m.id">{{ m.nome }}</option> }
+              </select>
+              <button class="btn btn-secondary btn-sm" [disabled]="!novoMembro[d.id]">Adicionar</button>
+            </form>
+          }
+        </section>
+      } @empty {
+        <div class="vazio">
+          {{ modo() === 'equipe' ? 'Você ainda não é coordenador(a) nem líder de nenhum departamento.' : 'Nenhum departamento cadastrado.' }}
+        </div>
+      }
+    </div>
+  }
+</div>
