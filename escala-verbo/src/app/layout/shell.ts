@@ -3,10 +3,11 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { AuthService } from '../core/auth.service';
 import { nomeCargo } from '../core/models';
 import { iniciais } from '../core/datas';
+import { Guia } from './guia';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Guia],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })

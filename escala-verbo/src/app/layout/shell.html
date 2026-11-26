@@ -14,6 +14,7 @@
         <a routerLink="/inicio" routerLinkActive="ativo">Início</a>
         <a routerLink="/programacao" routerLinkActive="ativo">Programação</a>
         <a routerLink="/minhas-escalas" routerLinkActive="ativo">Minhas escalas</a>
+        <button class="como-usar" (click)="guia.abrir()">? Como usar</button>
       </div>
 
       @if (auth.acessoCoordenacao()) {
@@ -47,6 +48,9 @@
   <main class="conteudo">
     <router-outlet />
   </main>
+
+  <button class="ajuda-mobile" (click)="guia.abrir()" aria-label="Como usar">?</button>
+  <app-guia #guia />
 
   <nav class="abas">
     <a routerLink="/inicio" routerLinkActive="ativo"><i></i>Início</a>

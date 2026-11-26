@@ -23,6 +23,13 @@
 .grupo a.ativo { background: rgba(255, 107, 26, .12); color: var(--primary); }
 .grupo a.ativo::before { content: ''; position: absolute; left: 6px; width: 4px; height: 20px; border-radius: 2px; background: var(--primary); }
 
+.como-usar {
+  display: flex; align-items: center; height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: none;
+  color: var(--primary-2); font-weight: 600; cursor: pointer; text-align: left;
+}
+.como-usar:hover { background: var(--surface-2); }
+.ajuda-mobile { display: none; }
+
 .usuario { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: var(--surface-2); }
 
 .conteudo { flex: 1; min-width: 0; }
@@ -39,4 +46,9 @@
   .abas a i { width: 22px; height: 22px; border-radius: 6px; background: rgba(161, 161, 170, .35); }
   .abas a.ativo { color: var(--primary-2); }
   .abas a.ativo i { background: var(--primary); }
+  .ajuda-mobile {
+    display: flex; align-items: center; justify-content: center; position: fixed; bottom: 84px; right: 14px; z-index: 20; box-shadow: 0 4px 16px rgba(0,0,0,.4);
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface);
+    color: var(--primary-2); font-weight: 700; font-size: 16px; cursor: pointer;
+  }
 }
