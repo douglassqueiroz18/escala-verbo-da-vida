@@ -6,12 +6,13 @@ import { Culto, EscalaComCulto, STATUS_NOME, TIPOS } from '../../core/models';
 import { dataLonga, diaMes, hora, hoje, inicioDoDia, isoDia, semanaCurta, semanaLonga, somarDias } from '../../core/datas';
 import { mensagemErro } from '../../core/supabase.service';
 import { EscalaItem } from '../../shared/escala-item';
+import { AtivarNotificacoes } from '../../shared/ativar-notificacoes';
 
 import { AjudaTela } from '../../shared/ajuda';
 
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink, EscalaItem, AjudaTela],
+  imports: [RouterLink, EscalaItem, AtivarNotificacoes, AjudaTela],
   templateUrl: './inicio.html',
   styleUrl: './inicio.scss',
 })

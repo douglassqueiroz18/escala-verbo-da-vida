@@ -16,8 +16,8 @@ const VOLUNTARIO: Passo[] = [
     texto: 'Aqui você vê quando vai servir, confirma presença e acompanha os cultos e eventos da nossa casa. Leva 1 minuto para conhecer.',
   },
   {
-    titulo: 'Coloque o app no celular',
-    texto: 'Android: no Chrome, toque em ⋮ › "Adicionar à tela inicial". iPhone: no Safari, toque em Compartilhar › "Adicionar à Tela de Início". Assim ele abre como um aplicativo.',
+    titulo: 'Coloque o app no celular e ative os avisos',
+    texto: 'Android: no Chrome, toque em ⋮ › "Adicionar à tela inicial". iPhone: no Safari, toque em Compartilhar › "Adicionar à Tela de Início" e abra pelo ícone. Depois toque em "Ativar notificações" no Início: você recebe aviso quando for escalado(a), na véspera e 3 horas antes.',
   },
   {
     titulo: 'Entre na equipe do seu departamento',

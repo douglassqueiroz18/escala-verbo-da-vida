@@ -6,12 +6,13 @@ import { EscalaComCulto, Indisponibilidade } from '../../core/models';
 import { dataLonga, hoje } from '../../core/datas';
 import { mensagemErro } from '../../core/supabase.service';
 import { EscalaItem } from '../../shared/escala-item';
+import { AtivarNotificacoes } from '../../shared/ativar-notificacoes';
 
 import { AjudaTela } from '../../shared/ajuda';
 
 @Component({
   selector: 'app-minhas-escalas',
-  imports: [FormsModule, EscalaItem, AjudaTela],
+  imports: [FormsModule, EscalaItem, AtivarNotificacoes, AjudaTela],
   template: `
     <div class="page">
       <header class="page-header">
@@ -26,6 +27,7 @@ import { AjudaTela } from '../../shared/ajuda';
         </div>
       </header>
 
+      <app-ativar-notificacoes [mostrarSempre]="true" />
       @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span>{{ erro() }}</div> }
 
       <div class="row stack-md">

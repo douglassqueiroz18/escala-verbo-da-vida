@@ -118,3 +118,20 @@ src/app/pages/
   departamentos/             departamentos (gestão) e "Minha equipe" (coordenação)
   pessoas/                   cargos, hierarquia e quem pode fazer o quê
 ```
+
+---
+
+## Notificações no celular (grátis)
+
+Avisos enviados: **ao ser escalado**, **na véspera às 19h**, **3 horas antes** e, para o coordenador, **quando alguém marca "Não posso ir"**.
+
+Configuração (uma vez só):
+```bash
+npx supabase db push --remote                       # cria tabelas, gatilhos e o agendador
+npx web-push generate-vapid-keys                    # gera as chaves (Public Key e Private Key)
+npx supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:seu@email.com --project-ref zmlduixmurgodmmjrsfm
+npx supabase functions deploy notificar --no-verify-jwt --use-api --project-ref zmlduixmurgodmmjrsfm
+```
+Cada pessoa toca em **Ativar notificações** no Início. No iPhone, o app precisa estar instalado na Tela de Início.
+
+Peças: `supabase/functions/notificar` (envia), `public/sw.js` (recebe no celular), migração `..._notificacoes.sql` (gatilhos + agendador a cada 15 min).

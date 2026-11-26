@@ -16,7 +16,7 @@ const AJUDAS: Record<Tela, Ajuda> = {
       'Não pode ir? Toque em "Não posso ir" e informe o motivo em Minhas escalas.',
       'À direita (ou abaixo, no celular) ficam os cultos e eventos dos próximos dias.',
     ],
-    dica: 'Vai viajar? Use "Informar indisponibilidade" antes de ser escalado.',
+    dica: 'Toque em "Ativar notificações" para receber aviso no celular quando for escalado(a). Vai viajar? Use "Informar indisponibilidade".',
   },
   programacao: {
     titulo: 'Programação',
