@@ -9,10 +9,8 @@ Feita com **Angular 22** + **Supabase** (banco, login e segurança) e publicada 
 |---|---|
 | **Voluntário** | Vê a programação e as próprias escalas, confirma presença ou avisa que não pode, informa dias em que não pode servir. |
 | **Coordenador** | Tudo do voluntário + monta a escala **do seu departamento** e cuida da equipe (pessoas e funções). |
-| **Líder** | Monta escala dos departamentos que lidera, cadastra cultos e eventos, cria departamentos. |
-| **Supervisor** | Monta escala dos departamentos dos líderes que respondem a ele, administra departamentos. |
-| **Pastor** | Acesso total. |
-| **Secretaria** | Apoio administrativo: cadastra cultos, eventos, departamentos e define cargos. |
+| **Líder, Supervisor e Pastor** | **Mesmo acesso, total:** montam escala de qualquer departamento, cadastram cultos e eventos, administram departamentos e definem cargos. |
+| **Secretaria** | Apoio administrativo: cadastra cultos, eventos, departamentos e define cargos (não monta escala). |
 
 **Regra principal:** uma pessoa não serve em dois departamentos no mesmo culto. Ela também não pode ser escalada em dois cultos/eventos com horários que se sobrepõem.
 Essa regra está **no banco de dados**, então nem uma tentativa por fora da tela consegue burlar.
@@ -99,15 +97,6 @@ Cada `git push` publica uma nova versão automaticamente.
 ---
 
 ## Ajustes comuns
-
-**Liberar o Supervisor para cadastrar eventos:** no SQL Editor, rode:
-```sql
-create or replace function public.pode_cadastrar_evento()
-returns boolean language sql stable security definer set search_path = public as $$
-  select tem_cargo('lider','supervisor','pastor','secretaria')
-$$;
-```
-E em `src/app/core/auth.service.ts`, acrescente `'supervisor'` em `podeCadastrarEvento`.
 
 **Mudar horários dos cultos fixos:** edite a função `gerar_cultos_padrao` em `supabase/schema.sql` e rode o arquivo de novo. Pode rodar quantas vezes quiser, ele não duplica nada.
 

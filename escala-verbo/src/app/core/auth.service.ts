@@ -12,9 +12,11 @@ export class AuthService {
   private readonly pronto: Promise<void>;
 
   readonly cargo = computed(() => this.membro()?.cargo ?? null);
-  readonly podeCadastrarEvento = computed(() => this.tem('lider', 'pastor', 'secretaria'));
-  readonly podeDefinirCargos = computed(() => this.tem('pastor', 'secretaria'));
-  readonly podeGerenciarDepartamentos = computed(() => this.tem('lider', 'supervisor', 'pastor', 'secretaria'));
+  /** Pastor, Líder e Supervisor têm o mesmo acesso (total). */
+  readonly gestor = computed(() => this.tem('pastor', 'lider', 'supervisor'));
+  readonly podeCadastrarEvento = computed(() => this.tem('pastor', 'lider', 'supervisor', 'secretaria'));
+  readonly podeDefinirCargos = computed(() => this.tem('pastor', 'lider', 'supervisor', 'secretaria'));
+  readonly podeGerenciarDepartamentos = computed(() => this.tem('pastor', 'lider', 'supervisor', 'secretaria'));
   /** true se a pessoa é coordenadora ou líder de algum departamento (mesmo com cargo de voluntário). */
   readonly respondePorDepartamento = signal(false);
   readonly acessoCoordenacao = computed(
@@ -60,20 +62,14 @@ export class AuthService {
   }
 
   /** Mesma regra da função pode_editar_escala() do banco. */
-  podeEditarEscala(dep: Departamento, membros: Membro[]): boolean {
+  podeEditarEscala(dep: Departamento, _membros: Membro[] = []): boolean {
     const eu = this.membro();
     if (!eu) return false;
-    if (eu.cargo === 'pastor') return true;
-    if (dep.coordenador_id === eu.id || dep.lider_id === eu.id) return true;
-    if (eu.cargo === 'supervisor') {
-      const lider = membros.find((m) => m.id === dep.lider_id);
-      return lider?.superior_id === eu.id;
-    }
-    return false;
+    return this.gestor() || dep.coordenador_id === eu.id;
   }
 
-  gerenciaDepartamento(dep: Departamento): boolean {
-    return this.tem('pastor', 'secretaria', 'supervisor') || dep.lider_id === this.membro()?.id;
+  gerenciaDepartamento(_dep: Departamento): boolean {
+    return this.podeGerenciarDepartamentos();
   }
 
   podeEditarEquipe(dep: Departamento): boolean {

@@ -34,8 +34,8 @@ export class Departamentos implements OnInit {
 
   protected iniciais = iniciais;
   protected nomeCargo = nomeCargo;
-  protected podeCriar = computed(() => this.auth.tem('lider', 'supervisor', 'pastor', 'secretaria'));
-  protected podeApagar = computed(() => this.auth.tem('pastor', 'secretaria', 'supervisor'));
+  protected podeCriar = computed(() => this.auth.podeGerenciarDepartamentos());
+  protected podeApagar = computed(() => this.auth.podeGerenciarDepartamentos());
   protected ativos = computed(() => this.membros().filter((m) => m.ativo));
 
   protected lista = computed(() => {

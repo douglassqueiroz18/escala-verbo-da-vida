@@ -74,10 +74,10 @@ export interface Indisponibilidade {
 export const CARGOS: { valor: Cargo; nome: string; descricao: string }[] = [
   { valor: 'voluntario', nome: 'Voluntário', descricao: 'Serve e confirma presença' },
   { valor: 'coordenador', nome: 'Coordenador', descricao: 'Monta a escala do seu departamento' },
-  { valor: 'lider', nome: 'Líder', descricao: 'Cuida de vários departamentos e cadastra eventos' },
-  { valor: 'supervisor', nome: 'Supervisor', descricao: 'Acompanha os líderes' },
-  { valor: 'pastor', nome: 'Pastor', descricao: 'Visão geral e decisões finais' },
-  { valor: 'secretaria', nome: 'Secretaria', descricao: 'Apoio administrativo (fora da hierarquia)' },
+  { valor: 'lider', nome: 'Líder', descricao: 'Acesso total · cuida dos departamentos' },
+  { valor: 'supervisor', nome: 'Supervisor', descricao: 'Acesso total · acompanha os líderes' },
+  { valor: 'pastor', nome: 'Pastor', descricao: 'Acesso total · visão geral' },
+  { valor: 'secretaria', nome: 'Secretaria', descricao: 'Administrativo: eventos, departamentos e cargos' },
 ];
 
 export function nomeCargo(c: Cargo | undefined | null): string {

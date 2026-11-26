@@ -58,10 +58,10 @@ export class Pessoas implements OnInit {
   protected permissoes: { acao: string; v: string[] }[] = [
     { acao: 'Ver programação e as próprias escalas', v: ['sim', 'sim', 'sim', 'sim', 'sim', 'sim'] },
     { acao: 'Confirmar presença ou avisar que não pode', v: ['sim', 'sim', 'sim', 'sim', 'sim', 'sim'] },
-    { acao: 'Montar escala do departamento', v: ['não', 'sim', 'sim', 'sim', 'sim', 'não'] },
-    { acao: 'Cadastrar cultos e eventos', v: ['não', 'não', 'sim', 'não', 'sim', 'sim'] },
+    { acao: 'Montar escala (coordenador: só do seu departamento)', v: ['não', 'sim', 'sim', 'sim', 'sim', 'não'] },
+    { acao: 'Cadastrar cultos e eventos', v: ['não', 'não', 'sim', 'sim', 'sim', 'sim'] },
     { acao: 'Criar departamentos e escolher coordenador', v: ['não', 'não', 'sim', 'sim', 'sim', 'sim'] },
-    { acao: 'Definir cargos das pessoas', v: ['não', 'não', 'não', 'não', 'sim', 'sim'] },
+    { acao: 'Definir cargos das pessoas', v: ['não', 'não', 'sim', 'sim', 'sim', 'sim'] },
   ];
 
   ngOnInit() {
