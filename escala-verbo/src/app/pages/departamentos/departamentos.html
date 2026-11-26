@@ -3,6 +3,7 @@
     <div class="col gap-4">
       <span class="overline">{{ modo() === 'equipe' ? 'Coordenação' : 'Gestão' }}</span>
       <h1 class="display-l">{{ modo() === 'equipe' ? 'Minha equipe' : 'Departamentos' }}</h1>
+      <app-ajuda [tela]="modo() === 'equipe' ? 'equipe' : 'departamentos'" />
     </div>
     @if (modo() === 'gestao' && podeCriar()) {
       <form class="acoes" (ngSubmit)="criar()">

@@ -6,15 +6,18 @@ import { Culto, Membro, TIPOS } from '../../core/models';
 import { diaMes, hora, hoje, inicioDoDia, semanaCurta, somarDias, dia } from '../../core/datas';
 import { mensagemErro } from '../../core/supabase.service';
 
+import { AjudaTela } from '../../shared/ajuda';
+
 @Component({
   selector: 'app-eventos',
-  imports: [RouterLink],
+  imports: [RouterLink, AjudaTela],
   template: `
     <div class="page">
       <header class="page-header">
         <div class="col gap-4">
           <span class="overline">Gestão</span>
           <h1 class="display-l">Cultos e eventos</h1>
+      <app-ajuda tela="eventos" />
         </div>
         @if (auth.podeCadastrarEvento()) {
           <div class="acoes">

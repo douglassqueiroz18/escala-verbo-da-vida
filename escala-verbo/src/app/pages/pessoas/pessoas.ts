@@ -11,9 +11,11 @@ const COR_CARGO: Record<Cargo, string> = {
   coordenador: 'b-confirmado', voluntario: 'b-neutro', secretaria: 'b-reuniao',
 };
 
+import { AjudaTela } from '../../shared/ajuda';
+
 @Component({
   selector: 'app-pessoas',
-  imports: [FormsModule],
+  imports: [FormsModule, AjudaTela],
   templateUrl: './pessoas.html',
   styleUrl: './pessoas.scss',
 })

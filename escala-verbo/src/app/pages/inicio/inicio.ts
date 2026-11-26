@@ -7,9 +7,11 @@ import { dataLonga, diaMes, hora, hoje, inicioDoDia, isoDia, semanaCurta, semana
 import { mensagemErro } from '../../core/supabase.service';
 import { EscalaItem } from '../../shared/escala-item';
 
+import { AjudaTela } from '../../shared/ajuda';
+
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink, EscalaItem],
+  imports: [RouterLink, EscalaItem, AjudaTela],
   templateUrl: './inicio.html',
   styleUrl: './inicio.scss',
 })

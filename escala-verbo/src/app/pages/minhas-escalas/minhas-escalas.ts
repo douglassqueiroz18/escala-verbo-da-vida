@@ -7,15 +7,18 @@ import { dataLonga, hoje } from '../../core/datas';
 import { mensagemErro } from '../../core/supabase.service';
 import { EscalaItem } from '../../shared/escala-item';
 
+import { AjudaTela } from '../../shared/ajuda';
+
 @Component({
   selector: 'app-minhas-escalas',
-  imports: [FormsModule, EscalaItem],
+  imports: [FormsModule, EscalaItem, AjudaTela],
   template: `
     <div class="page">
       <header class="page-header">
         <div class="col gap-4">
           <span class="overline">Voluntário</span>
           <h1 class="display-l">Minhas escalas</h1>
+      <app-ajuda tela="minhas-escalas" />
         </div>
         <div class="seg">
           <button [class.on]="aba() === 'proximas'" (click)="aba.set('proximas')">Próximas</button>

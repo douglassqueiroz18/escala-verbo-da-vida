@@ -7,9 +7,11 @@ import { iniciais } from '../../core/datas';
 import { mensagemErro } from '../../core/supabase.service';
 
 /** Usada em duas rotas: /departamentos (gestão) e /equipe (coordenação). */
+import { AjudaTela } from '../../shared/ajuda';
+
 @Component({
   selector: 'app-departamentos',
-  imports: [FormsModule],
+  imports: [FormsModule, AjudaTela],
   templateUrl: './departamentos.html',
   styleUrl: './departamentos.scss',
 })

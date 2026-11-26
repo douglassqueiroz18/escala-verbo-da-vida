@@ -9,9 +9,11 @@ import { mensagemErro } from '../../core/supabase.service';
 
 interface DepForm { dep: Departamento; marcado: boolean; vagas: number }
 
+import { AjudaTela } from '../../shared/ajuda';
+
 @Component({
   selector: 'app-evento-form',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, AjudaTela],
   templateUrl: './evento-form.html',
   styleUrl: './evento-form.scss',
 })

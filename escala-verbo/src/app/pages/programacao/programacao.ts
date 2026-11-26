@@ -8,9 +8,11 @@ import { mensagemErro } from '../../core/supabase.service';
 
 interface Cobertura { nome: string; escalados: number; vagas: number }
 
+import { AjudaTela } from '../../shared/ajuda';
+
 @Component({
   selector: 'app-programacao',
-  imports: [RouterLink],
+  imports: [RouterLink, AjudaTela],
   templateUrl: './programacao.html',
   styleUrl: './programacao.scss',
 })

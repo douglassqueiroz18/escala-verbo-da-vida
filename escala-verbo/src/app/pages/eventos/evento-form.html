@@ -3,6 +3,7 @@
     <div class="col gap-4">
       <span class="overline">Gestão · Eventos</span>
       <h1 class="display-l">{{ id() ? 'Editar evento' : 'Novo evento' }}</h1>
+      <app-ajuda tela="evento-form" />
     </div>
     <div class="acoes">
       @if (id()) { <button class="btn btn-danger" (click)="excluir()">Excluir</button> }

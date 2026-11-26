@@ -16,9 +16,11 @@ interface Candidato {
   rotulo: string;
 }
 
+import { AjudaTela } from '../../shared/ajuda';
+
 @Component({
   selector: 'app-montar-escala',
-  imports: [FormsModule],
+  imports: [FormsModule, AjudaTela],
   templateUrl: './montar-escala.html',
   styleUrl: './montar-escala.scss',
 })
