@@ -21,7 +21,7 @@ const VOLUNTARIO: Passo[] = [
   },
   {
     titulo: 'Entre na equipe do seu departamento',
-    texto: 'Avise o coordenador do seu departamento (Louvor, Mídia, Recepção...) que você criou a conta. Ele te coloca na equipe e, a partir daí, você pode ser escalado(a).',
+    texto: 'Avise o coordenador do seu time (Música, Comunicação, Recepção, Infantil...) que você criou a conta. Ele te coloca na equipe e, a partir daí, você pode ser escalado(a).',
   },
   {
     titulo: 'Programação',
