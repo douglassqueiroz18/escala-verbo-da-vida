@@ -6,10 +6,6 @@
   background: var(--surface); border-right: 1px solid var(--border);
 }
 .marca { display: flex; gap: 12px; align-items: center; padding: 0 8px; color: var(--text); }
-.logo {
-  width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  background: linear-gradient(90deg, #7a2e0e, #ff6b1a); font-family: var(--display); font-size: 18px;
-}
 .nome { font-family: var(--display); font-size: 22px; line-height: 26px; }
 
 .menu { display: flex; flex-direction: column; gap: 24px; flex: 1; overflow-y: auto; }
@@ -52,3 +48,10 @@
     color: var(--primary-2); font-weight: 700; font-size: 16px; cursor: pointer;
   }
 }
+
+.faixa-offline {
+  display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: center; padding: 8px 16px;
+  background: rgba(245, 158, 11, .15); color: var(--warning); font-size: 12px; font-weight: 600;
+  border-bottom: 1px solid rgba(245, 158, 11, .3); position: sticky; top: 0; z-index: 5;
+}
+.faixa-offline.ok { background: rgba(34, 197, 94, .12); color: var(--success); border-color: rgba(34, 197, 94, .3); }

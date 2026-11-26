@@ -1,7 +1,7 @@
 <div class="app">
   <aside class="sidebar">
     <a class="marca" routerLink="/inicio">
-      <span class="logo">VV</span>
+      <app-logo [tamanho]="44" />
       <span class="col gap-4">
         <span class="nome">VERBO DA VIDA</span>
         <span class="caption muted">Três Lagoas · Escalas</span>
@@ -46,6 +46,16 @@
   </aside>
 
   <main class="conteudo">
+    @if (!cx.online() || cx.dadosDe() || cx.pendentes().length) {
+      <div class="faixa-offline" [class.ok]="cx.online() && !cx.dadosDe()">
+        @if (!cx.online() || cx.dadosDe()) {
+          <span>📴 Sem internet{{ cx.dadosDe() ? ' · mostrando dados salvos às ' + horaDados(cx.dadosDe()!) : '' }}</span>
+        }
+        @if (cx.pendentes().length) {
+          <span>{{ cx.pendentes().length }} resposta(s) {{ cx.online() ? 'sendo enviada(s)…' : 'será(ão) enviada(s) quando a internet voltar' }}</span>
+        }
+      </div>
+    }
     <router-outlet />
   </main>
 

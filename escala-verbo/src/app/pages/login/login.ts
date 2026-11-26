@@ -3,12 +3,13 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { mensagemErro } from '../../core/supabase.service';
+import { Logo } from '../../shared/logo';
 
 type Modo = 'entrar' | 'criar' | 'esqueci';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule],
+  imports: [FormsModule, Logo],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

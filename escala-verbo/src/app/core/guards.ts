@@ -7,7 +7,8 @@ export const logadoGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   await auth.aguardar();
-  return auth.sessao() ? true : router.parseUrl('/login');
+  if (auth.sessao()) return true;
+  return auth.entrarOffline() ? true : router.parseUrl('/login');
 };
 
 /** Tela de login: quem já está logado vai para o início. */
@@ -25,6 +26,7 @@ export function cargoGuard(regra: (a: AuthService) => boolean): CanActivateFn {
     const router = inject(Router);
     await auth.aguardar();
     if (!auth.membro()) await auth.carregarMembro();
+    if (!auth.membro()) auth.entrarOffline();
     return regra(auth) ? true : router.parseUrl('/inicio');
   };
 }

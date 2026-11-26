@@ -47,13 +47,39 @@ export class AuthService {
   async carregarMembro() {
     const uid = this.sessao()?.user.id;
     if (!uid) return;
-    const [{ data }, { count }] = await Promise.all([
+    const [{ data, error }, { count }] = await Promise.all([
       this.sb.from('membros').select('*').eq('id', uid).maybeSingle(),
       this.sb.from('departamentos').select('id', { count: 'exact', head: true })
         .or(`coordenador_id.eq.${uid},lider_id.eq.${uid}`),
     ]);
+    if (error) {
+      // sem internet: usa o último perfil salvo neste aparelho
+      const salvo = this.lerPerfil();
+      if (salvo?.membro.id === uid) {
+        this.membro.set(salvo.membro);
+        this.respondePorDepartamento.set(salvo.responde);
+      }
+      return;
+    }
     this.membro.set(data as Membro | null);
     this.respondePorDepartamento.set((count ?? 0) > 0);
+    try {
+      localStorage.setItem('cache:perfil', JSON.stringify({ membro: data, responde: (count ?? 0) > 0 }));
+    } catch { /* ignora */ }
+  }
+
+  private lerPerfil(): { membro: Membro; responde: boolean } | null {
+    try { return JSON.parse(localStorage.getItem('cache:perfil') ?? 'null'); } catch { return null; }
+  }
+
+  /** Sem internet e com a sessão vencida: deixa ver os dados salvos (só leitura). */
+  entrarOffline(): boolean {
+    if (navigator.onLine) return false;
+    const salvo = this.lerPerfil();
+    if (!salvo?.membro) return false;
+    this.membro.set(salvo.membro);
+    this.respondePorDepartamento.set(salvo.responde);
+    return true;
   }
 
   tem(...cargos: Cargo[]): boolean {
@@ -109,5 +135,9 @@ export class AuthService {
   async sair() {
     await this.sb.auth.signOut();
     this.membro.set(null);
+    try {
+      Object.keys(localStorage).filter((k) => k.startsWith('cache:') || k === 'fila-respostas')
+        .forEach((k) => localStorage.removeItem(k));
+    } catch { /* ignora */ }
   }
 }

@@ -22,6 +22,16 @@
     </div>
   }
 
+  @if (app.disponivel() && !app.instalado()) {
+    <div class="alert alert-ok">
+      <span class="icone">📲</span>
+      <span class="col gap-4 grow">
+        <span class="strong">Instale o app no seu celular</span>
+        <span class="caption muted">Abre mais rápido, funciona sem internet e recebe avisos das suas escalas.</span>
+      </span>
+      <button class="btn btn-primary btn-sm" (click)="app.instalar()">Instalar app</button>
+    </div>
+  }
   <app-ativar-notificacoes />
 
   @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span>{{ erro() }}</div> }

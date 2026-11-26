@@ -77,7 +77,8 @@ export class EscalaItem {
     this.salvando.set(true);
     this.erro.set('');
     try {
-      await this.data.responderEscala(this.escala().id, status, status === 'recusado' ? this.motivo || null : null);
+      const r = await this.data.responderEscala(this.escala().id, status, status === 'recusado' ? this.motivo || null : null);
+      if (r === 'fila') this.erro.set('Sem internet: sua resposta será enviada quando a conexão voltar.');
       this.recusando.set(false);
       this.mudou.emit();
     } catch (e) {

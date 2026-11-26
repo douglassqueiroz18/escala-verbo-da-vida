@@ -5,10 +5,6 @@
 }
 .chamada { max-width: 560px; }
 .chamada p { max-width: 460px; margin: 0; }
-.logo {
-  width: 52px; height: 52px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  background: linear-gradient(90deg, #7a2e0e, #ff6b1a); font-family: var(--display); font-size: 22px;
-}
 .horario { display: flex; flex-direction: column; gap: 2px; padding: 14px 18px; border-radius: 12px; background: rgba(22, 22, 26, .7); border: 1px solid var(--border); }
 .painel { width: 600px; background: var(--surface); display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
 .form { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 18px; }

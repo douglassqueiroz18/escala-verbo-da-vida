@@ -7,6 +7,7 @@ import { dataLonga, diaMes, hora, hoje, inicioDoDia, isoDia, semanaCurta, semana
 import { mensagemErro } from '../../core/supabase.service';
 import { EscalaItem } from '../../shared/escala-item';
 import { AtivarNotificacoes } from '../../shared/ativar-notificacoes';
+import { InstalarService } from '../../core/instalar.service';
 
 import { AjudaTela } from '../../shared/ajuda';
 
@@ -26,6 +27,7 @@ export class Inicio implements OnInit {
   protected semana = signal<Culto[]>([]);
   /** true quando a igreja ainda não tem Pastor nem Secretaria */
   protected semAdmin = signal(false);
+  protected app = inject(InstalarService);
   protected assumindo = signal(false);
 
   protected agora = new Date().toISOString();
@@ -88,7 +90,8 @@ export class Inicio implements OnInit {
     const p = this.proxima();
     if (!p) return;
     try {
-      await this.data.responderEscala(p.id, status);
+      const r = await this.data.responderEscala(p.id, status);
+      if (r === 'fila') this.erro.set('Sem internet: sua confirmação será enviada quando a conexão voltar.');
       await this.carregar();
     } catch (e) {
       this.erro.set(mensagemErro(e));
