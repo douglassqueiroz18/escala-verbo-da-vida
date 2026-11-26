@@ -28,7 +28,7 @@ import { AjudaTela } from '../../shared/ajuda';
       </header>
 
       @if (!auth.podeCadastrarEvento()) {
-        <div class="alert alert-info"><span class="icone">i</span>Só Pastor, Líder, Supervisor e Secretaria cadastram cultos e eventos. Você pode acompanhar a lista.</div>
+        <div class="alert alert-info"><span class="icone">i</span>Só Administrador, Pastor, Líder, Supervisor e Secretaria cadastram cultos e eventos. Você pode acompanhar a lista.</div>
       }
       @if (msg()) { <div class="alert alert-ok"><span class="icone">✓</span>{{ msg() }}</div> }
       @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span>{{ erro() }}</div> }

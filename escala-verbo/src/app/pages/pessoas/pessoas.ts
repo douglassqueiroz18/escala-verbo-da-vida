@@ -8,7 +8,7 @@ import { mensagemErro } from '../../core/supabase.service';
 
 const COR_CARGO: Record<Cargo, string> = {
   pastor: 'b-evento', supervisor: 'b-culto', lider: 'b-pendente',
-  coordenador: 'b-confirmado', voluntario: 'b-neutro', secretaria: 'b-reuniao',
+  coordenador: 'b-confirmado', voluntario: 'b-neutro', secretaria: 'b-reuniao', administrador: 'b-reuniao',
 };
 
 import { AjudaTela } from '../../shared/ajuda';
@@ -31,7 +31,7 @@ export class Pessoas implements OnInit {
   protected filtroCargo = signal<Cargo | ''>('');
 
   protected CARGOS = CARGOS;
-  protected hierarquia = CARGOS.filter((c) => c.valor !== 'secretaria');
+  protected hierarquia = CARGOS.filter((c) => c.valor !== 'secretaria' && c.valor !== 'administrador');
   protected COR_CARGO = COR_CARGO;
   protected nomeCargo = nomeCargo;
   protected iniciais = iniciais;
@@ -53,17 +53,18 @@ export class Pessoas implements OnInit {
 
   /** Quem pode ser superior: alguém acima na hierarquia. */
   superiores(m: Membro): Membro[] {
-    const nivel = (c: Cargo) => (c === 'secretaria' ? 5 : CARGOS.findIndex((x) => x.valor === c));
-    return this.membros().filter((o) => o.id !== m.id && o.ativo && o.cargo !== 'secretaria' && nivel(o.cargo) > nivel(m.cargo));
+    const fora = (c: Cargo) => c === 'secretaria' || c === 'administrador';
+    const nivel = (c: Cargo) => CARGOS.findIndex((x) => x.valor === c);
+    return this.membros().filter((o) => o.id !== m.id && o.ativo && !fora(o.cargo) && nivel(o.cargo) > nivel(m.cargo));
   }
 
   protected permissoes: { acao: string; v: string[] }[] = [
-    { acao: 'Ver programação e as próprias escalas', v: ['sim', 'sim', 'sim', 'sim', 'sim', 'sim'] },
-    { acao: 'Confirmar presença ou avisar que não pode', v: ['sim', 'sim', 'sim', 'sim', 'sim', 'sim'] },
-    { acao: 'Montar escala (coordenador: só do seu departamento)', v: ['não', 'sim', 'sim', 'sim', 'sim', 'não'] },
-    { acao: 'Cadastrar cultos e eventos', v: ['não', 'não', 'sim', 'sim', 'sim', 'sim'] },
-    { acao: 'Criar departamentos e escolher coordenador', v: ['não', 'não', 'sim', 'sim', 'sim', 'sim'] },
-    { acao: 'Definir cargos das pessoas', v: ['não', 'não', 'sim', 'sim', 'sim', 'sim'] },
+    { acao: 'Ver programação e as próprias escalas', v: ['sim', 'sim', 'sim', 'sim', 'sim', 'sim', 'sim'] },
+    { acao: 'Confirmar presença ou avisar que não pode', v: ['sim', 'sim', 'sim', 'sim', 'sim', 'sim', 'sim'] },
+    { acao: 'Montar escala (coordenador: só do seu departamento)', v: ['não', 'sim', 'sim', 'sim', 'sim', 'não', 'sim'] },
+    { acao: 'Cadastrar cultos e eventos', v: ['não', 'não', 'sim', 'sim', 'sim', 'sim', 'sim'] },
+    { acao: 'Criar departamentos e escolher coordenador', v: ['não', 'não', 'sim', 'sim', 'sim', 'sim', 'sim'] },
+    { acao: 'Definir cargos das pessoas', v: ['não', 'não', 'sim', 'sim', 'sim', 'sim', 'sim'] },
   ];
 
   ngOnInit() {

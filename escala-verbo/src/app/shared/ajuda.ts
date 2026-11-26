@@ -102,7 +102,7 @@ const AJUDAS: Record<Tela, Ajuda> = {
       'Em "Responde a", escolha o superior (ex.: coordenador responde a um líder).',
       'A tabela à direita mostra o que cada cargo pode fazer.',
     ],
-    dica: 'Toda conta nova entra como Voluntário. Pastor, Líder e Supervisor têm o mesmo acesso.',
+    dica: 'Toda conta nova entra como Voluntário. Administrador, Pastor, Líder e Supervisor têm o mesmo acesso.',
   },
 };
 

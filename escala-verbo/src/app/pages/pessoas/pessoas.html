@@ -21,6 +21,10 @@
       }
     </div>
     <div class="row gap-8 center wrap">
+      <span class="badge b-reuniao">Administrador</span>
+      <span class="caption muted">Fora da hierarquia: cuida do sistema, com acesso total.</span>
+    </div>
+    <div class="row gap-8 center wrap">
       <span class="badge b-reuniao">Secretaria</span>
       <span class="caption muted">Fora da hierarquia: apoio administrativo. Cadastra cultos, eventos, departamentos e define cargos (não monta escala).</span>
     </div>
@@ -37,7 +41,7 @@
         </select>
       </div>
       @if (!auth.podeDefinirCargos()) {
-        <span class="caption muted">Só Pastor, Líder, Supervisor ou Secretaria mudam cargos. Novas pessoas entram como Voluntário ao criar a conta.</span>
+        <span class="caption muted">Só Administrador, Pastor, Líder, Supervisor ou Secretaria mudam cargos. Novas pessoas entram como Voluntário ao criar a conta.</span>
       }
       <div class="scroll-x">
         <table class="table">
@@ -65,7 +69,7 @@
                 </td>
                 <td class="caption">{{ departamentosDe(m) }}</td>
                 <td>
-                  @if (auth.podeDefinirCargos() && m.cargo !== 'pastor' && m.cargo !== 'secretaria') {
+                  @if (auth.podeDefinirCargos() && m.cargo !== 'pastor' && m.cargo !== 'secretaria' && m.cargo !== 'administrador') {
                     <select class="input mini" [ngModel]="m.superior_id" (ngModelChange)="atualizar(m, { superior_id: $event || null })">
                       <option [ngValue]="null">—</option>
                       @for (s of superiores(m); track s.id) { <option [ngValue]="s.id">{{ s.nome }} ({{ nomeCargo(s.cargo) }})</option> }
@@ -88,7 +92,7 @@
           <th class="overline">Ação</th>
           <th class="overline" title="Voluntário">Vol</th><th class="overline" title="Coordenador">Coo</th>
           <th class="overline" title="Líder">Líd</th><th class="overline" title="Supervisor">Sup</th>
-          <th class="overline" title="Pastor">Pas</th><th class="overline" title="Secretaria">Sec</th>
+          <th class="overline" title="Pastor">Pas</th><th class="overline" title="Secretaria">Sec</th><th class="overline" title="Administrador">Adm</th>
         </tr></thead>
         <tbody>
           @for (p of permissoes; track p.acao) {
@@ -99,7 +103,7 @@
           }
         </tbody>
       </table>
-      <div class="box caption muted">Pastor, Líder e Supervisor têm o mesmo acesso. O coordenador só mexe no departamento dele.</div>
+      <div class="box caption muted">Administrador, Pastor, Líder e Supervisor têm o mesmo acesso. O coordenador só mexe no departamento dele.</div>
     </section>
   </div>
 </div>

@@ -1,4 +1,4 @@
-export type Cargo = 'voluntario' | 'coordenador' | 'lider' | 'supervisor' | 'pastor' | 'secretaria';
+export type Cargo = 'voluntario' | 'coordenador' | 'lider' | 'supervisor' | 'pastor' | 'secretaria' | 'administrador';
 export type TipoCulto = 'culto' | 'evento' | 'reuniao';
 export type StatusEscala = 'pendente' | 'confirmado' | 'recusado';
 
@@ -78,6 +78,7 @@ export const CARGOS: { valor: Cargo; nome: string; descricao: string }[] = [
   { valor: 'supervisor', nome: 'Supervisor', descricao: 'Acesso total · acompanha os líderes' },
   { valor: 'pastor', nome: 'Pastor', descricao: 'Acesso total · visão geral' },
   { valor: 'secretaria', nome: 'Secretaria', descricao: 'Administrativo: eventos, departamentos e cargos' },
+  { valor: 'administrador', nome: 'Administrador', descricao: 'Cuida do sistema · acesso total' },
 ];
 
 export function nomeCargo(c: Cargo | undefined | null): string {

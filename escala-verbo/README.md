@@ -11,6 +11,7 @@ Feita com **Angular 22** + **Supabase** (banco, login e segurança) e publicada 
 | **Coordenador** | Tudo do voluntário + monta a escala **do seu departamento** e cuida da equipe (pessoas e funções). |
 | **Líder, Supervisor e Pastor** | **Mesmo acesso, total:** montam escala de qualquer departamento, cadastram cultos e eventos, administram departamentos e definem cargos. |
 | **Secretaria** | Apoio administrativo: cadastra cultos, eventos, departamentos e define cargos (não monta escala). |
+| **Administrador** | Quem cuida do sistema, fora da hierarquia. Acesso total. |
 
 **Regra principal:** uma pessoa não serve em dois departamentos no mesmo culto. Ela também não pode ser escalada em dois cultos/eventos com horários que se sobrepõem.
 Essa regra está **no banco de dados**, então nem uma tentativa por fora da tela consegue burlar.
@@ -52,14 +53,9 @@ npm start
 
 Abra <http://localhost:4200>, clique em **Criar conta** e cadastre-se.
 
-### Virar Pastor (só uma vez)
-Toda conta nova entra como **Voluntário**. Para liberar a gestão para você, rode no **SQL Editor**, trocando o e-mail:
-
-```sql
-update membros set cargo = 'pastor' where email = 'seu@email.com';
-```
-
-Atualize a página. A partir daí os cargos das outras pessoas são definidos dentro do sistema, em **Pessoas e cargos**.
+### Primeiro administrador (só uma vez)
+Toda conta nova entra como **Voluntário**. Enquanto o sistema não tiver administrador, a tela **Início** mostra o botão **Tornar-me Administrador**. Clique nele antes de divulgar o link.
+Depois disso, os cargos das outras pessoas são definidos dentro do sistema, em **Pessoas e cargos**.
 
 ---
 

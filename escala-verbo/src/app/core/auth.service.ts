@@ -13,16 +13,16 @@ export class AuthService {
 
   readonly cargo = computed(() => this.membro()?.cargo ?? null);
   /** Pastor, Líder e Supervisor têm o mesmo acesso (total). */
-  readonly gestor = computed(() => this.tem('pastor', 'lider', 'supervisor'));
-  readonly podeCadastrarEvento = computed(() => this.tem('pastor', 'lider', 'supervisor', 'secretaria'));
-  readonly podeDefinirCargos = computed(() => this.tem('pastor', 'lider', 'supervisor', 'secretaria'));
-  readonly podeGerenciarDepartamentos = computed(() => this.tem('pastor', 'lider', 'supervisor', 'secretaria'));
+  readonly gestor = computed(() => this.tem('administrador', 'pastor', 'lider', 'supervisor'));
+  readonly podeCadastrarEvento = computed(() => this.tem('administrador', 'pastor', 'lider', 'supervisor', 'secretaria'));
+  readonly podeDefinirCargos = computed(() => this.tem('administrador', 'pastor', 'lider', 'supervisor', 'secretaria'));
+  readonly podeGerenciarDepartamentos = computed(() => this.tem('administrador', 'pastor', 'lider', 'supervisor', 'secretaria'));
   /** true se a pessoa é coordenadora ou líder de algum departamento (mesmo com cargo de voluntário). */
   readonly respondePorDepartamento = signal(false);
   readonly acessoCoordenacao = computed(
-    () => this.tem('coordenador', 'lider', 'supervisor', 'pastor') || this.respondePorDepartamento(),
+    () => this.tem('coordenador', 'lider', 'supervisor', 'pastor', 'administrador') || this.respondePorDepartamento(),
   );
-  readonly acessoGestao = computed(() => this.tem('lider', 'supervisor', 'pastor', 'secretaria'));
+  readonly acessoGestao = computed(() => this.tem('administrador', 'lider', 'supervisor', 'pastor', 'secretaria'));
 
   constructor() {
     this.pronto = this.iniciar();
