@@ -21,6 +21,9 @@ export class Inicio implements OnInit {
   protected erro = signal('');
   protected escalas = signal<EscalaComCulto[]>([]);
   protected semana = signal<Culto[]>([]);
+  /** true quando a igreja ainda não tem Pastor nem Secretaria */
+  protected semAdmin = signal(false);
+  protected assumindo = signal(false);
 
   protected agora = new Date().toISOString();
   protected hojeLongo = dataLonga(new Date());
@@ -50,16 +53,31 @@ export class Inicio implements OnInit {
     if (!id) return;
     try {
       const h = hoje();
-      const [esc, sem] = await Promise.all([
+      const [esc, sem, temAdmin] = await Promise.all([
         this.data.minhasEscalas(id),
         this.data.cultosEntre(inicioDoDia(h), inicioDoDia(somarDias(h, 8))),
+        this.data.existeAdministrador().catch(() => true),
       ]);
+      this.semAdmin.set(!temAdmin);
       this.escalas.set(esc);
       this.semana.set(sem);
     } catch (e) {
       this.erro.set(mensagemErro(e));
     } finally {
       this.carregando.set(false);
+    }
+  }
+
+  async assumir() {
+    this.assumindo.set(true);
+    try {
+      await this.data.assumirAdministracao();
+      await this.auth.carregarMembro();
+      this.semAdmin.set(false);
+    } catch (e) {
+      this.erro.set(mensagemErro(e));
+    } finally {
+      this.assumindo.set(false);
     }
   }
 

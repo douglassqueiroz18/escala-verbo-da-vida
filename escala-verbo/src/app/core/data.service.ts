@@ -111,6 +111,14 @@ export class DataService {
     ok(await this.sb.from('escalas').update({ status, motivo_recusa: motivo }).eq('id', id));
   }
 
+  // ---------- Primeiro acesso ----------
+  async existeAdministrador(): Promise<boolean> {
+    return ok(await this.sb.rpc('existe_administrador'));
+  }
+  async assumirAdministracao() {
+    ok(await this.sb.rpc('assumir_administracao'));
+  }
+
   // ---------- Indisponibilidades ----------
   async minhasIndisponibilidades(membroId: string): Promise<Indisponibilidade[]> {
     return ok(await this.sb.from('indisponibilidades').select('*').eq('membro_id', membroId).order('data'));

@@ -10,6 +10,17 @@
     </div>
   </header>
 
+  @if (semAdmin()) {
+    <div class="alert alert-info">
+      <span class="icone">i</span>
+      <span class="col gap-4 grow">
+        <span class="strong">Primeiro acesso: a igreja ainda não tem administrador</span>
+        <span class="caption muted">Torne-se Pastor para liberar a gestão (cargos, departamentos e eventos). Depois disso, este aviso some para todos.</span>
+      </span>
+      <button class="btn btn-primary btn-sm" (click)="assumir()" [disabled]="assumindo()">Tornar-me Pastor</button>
+    </div>
+  }
+
   @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span>{{ erro() }}</div> }
 
   @if (carregando()) {
