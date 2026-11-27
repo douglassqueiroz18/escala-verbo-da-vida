@@ -10,6 +10,7 @@ export interface Membro {
   cargo: Cargo;
   superior_id: string | null;
   ativo: boolean;
+  criado_em?: string;
 }
 
 export interface Departamento {
@@ -57,6 +58,7 @@ export interface Escala {
   funcao: string;
   status: StatusEscala;
   motivo_recusa: string | null;
+  criado_em?: string;
 }
 
 export interface EscalaComCulto extends Escala {

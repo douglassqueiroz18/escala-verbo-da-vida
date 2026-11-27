@@ -28,6 +28,7 @@
       @if (auth.acessoGestao()) {
         <div class="grupo">
           <span class="overline">Gestão</span>
+          <a routerLink="/indicadores" routerLinkActive="ativo">Indicadores</a>
           <a routerLink="/eventos" routerLinkActive="ativo">Eventos</a>
           <a routerLink="/departamentos" routerLinkActive="ativo">Departamentos</a>
           <a routerLink="/pessoas" routerLinkActive="ativo">Pessoas e cargos</a>
@@ -99,6 +100,7 @@
         @if (auth.acessoGestao()) {
           <div class="grupo">
             <span class="overline">Gestão</span>
+            <a routerLink="/indicadores" routerLinkActive="ativo" (click)="menuAberto.set(false)">Indicadores</a>
             <a routerLink="/eventos" routerLinkActive="ativo" (click)="menuAberto.set(false)">Eventos</a>
             <a routerLink="/departamentos" routerLinkActive="ativo" (click)="menuAberto.set(false)">Departamentos</a>
             <a routerLink="/pessoas" routerLinkActive="ativo" (click)="menuAberto.set(false)">Pessoas e cargos</a>

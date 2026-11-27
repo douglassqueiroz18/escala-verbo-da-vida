@@ -53,6 +53,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/departamentos/departamentos').then((m) => m.Departamentos),
       },
       {
+        path: 'indicadores',
+        canActivate: [cargoGuard((a) => a.acessoGestao())],
+        loadComponent: () => import('./pages/indicadores/indicadores').then((m) => m.Indicadores),
+      },
+      {
         path: 'pessoas',
         canActivate: [cargoGuard((a) => a.acessoGestao())],
         loadComponent: () => import('./pages/pessoas/pessoas').then((m) => m.Pessoas),

@@ -1,0 +1,176 @@
+<div class="page">
+  <header class="page-header">
+    <div class="col gap-4">
+      <span class="overline">Gestão</span>
+      <h1 class="display-l">Indicadores</h1>
+      <app-ajuda tela="indicadores" />
+    </div>
+    <div class="seg">
+      <button [class.on]="periodo() === 'mes'" (click)="mudarPeriodo('mes')">Este mês</button>
+      <button [class.on]="periodo() === '3m'" (click)="mudarPeriodo('3m')">Últimos 3 meses</button>
+    </div>
+  </header>
+
+  @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span>{{ erro() }}</div> }
+
+  @if (carregando()) {
+    <div class="carregando">Calculando...</div>
+  } @else {
+    <!-- ===== Resumo ===== -->
+    @let s = saude();
+    <div class="kpis">
+      <div class="card kpi">
+        <span class="overline">Vagas preenchidas · próx. 30 dias</span>
+        <span class="numero">{{ s.pct }}%</span>
+        <span class="caption muted">{{ s.preenchidas }} de {{ s.vagas }} vagas em {{ s.cultos }} cultos</span>
+        <div class="medidor" [title]="s.preenchidas + ' de ' + s.vagas + ' vagas'"><i [style.width.%]="s.pct"></i></div>
+      </div>
+      <div class="card kpi">
+        <span class="overline">Confirmaram presença</span>
+        <span class="numero">{{ s.pctConf }}%</span>
+        <span class="caption muted">{{ s.confirmadas }} de {{ s.escaladas }} escalados nos próximos 30 dias</span>
+        <div class="medidor" [title]="s.confirmadas + ' de ' + s.escaladas"><i [style.width.%]="s.pctConf"></i></div>
+      </div>
+      <div class="card kpi">
+        <span class="overline">Voluntários ativos · {{ nomePeriodo() }}</span>
+        <span class="numero">{{ ativos() }}</span>
+        <span class="caption muted">serviram ao menos 1 vez · média de {{ mediaPorPessoa().toFixed(1).replace('.', ',') }} escalas por pessoa</span>
+      </div>
+      <div class="card kpi">
+        <span class="overline">Novos voluntários · {{ nomePeriodo() }}</span>
+        <span class="numero">{{ novos().length }}</span>
+        <span class="caption muted">criaram conta no app</span>
+      </div>
+    </div>
+
+    <!-- ===== Saúde das escalas ===== -->
+    <div class="row stack-md">
+      <section class="card grow">
+        <div class="col gap-4">
+          <h3 class="title">Vagas preenchidas por time</h3>
+          <span class="caption muted">Próximos 30 dias · os mais atrasados primeiro</span>
+        </div>
+        @for (l of porTime(); track l.nome) {
+          <div class="linha" [title]="l.nome + ': ' + l.valor + ' de ' + l.total + ' vagas (' + l.pct + '%)'">
+            <span class="nome">{{ l.nome }}</span>
+            <div class="medidor grow"><i [style.width.%]="l.pct"></i></div>
+            <span class="valor">{{ l.pct }}%</span>
+            <span class="caption muted extra">{{ l.valor }}/{{ l.total }}</span>
+          </div>
+        } @empty {
+          <div class="vazio">Nenhum culto com vagas definidas nos próximos 30 dias.</div>
+        }
+      </section>
+
+      <section class="card side">
+        <div class="col gap-4">
+          <h3 class="title">Cultos com escala incompleta</h3>
+          <span class="caption muted">{{ incompletos().length }} nos próximos 30 dias</span>
+        </div>
+        @for (x of incompletos().slice(0, 5); track x.culto.id) {
+          <a class="box col gap-4 item" routerLink="/montar-escala" [queryParams]="{ culto: x.culto.id }">
+            <span class="row between center">
+              <span class="strong">{{ semanaCurta(x.culto.inicio) }} {{ diaMes(x.culto.inicio) }} · {{ hora(x.culto.inicio) }}</span>
+              <span class="badge b-pendente">{{ x.abertas }} vaga(s)</span>
+            </span>
+            <span class="caption muted">{{ x.culto.titulo }} · falta: {{ x.times.join(', ') }}</span>
+          </a>
+        } @empty {
+          <div class="vazio">Todas as escalas dos próximos 30 dias estão completas. 🙌</div>
+        }
+        @if (incompletos().length > 5) {
+          <span class="caption muted">e mais {{ incompletos().length - 5 }}… veja em Programação.</span>
+        }
+      </section>
+    </div>
+
+    <!-- ===== Pessoas ===== -->
+    <div class="row stack-md">
+      <section class="card grow">
+        <div class="col gap-4">
+          <h3 class="title">Quem mais serviu · {{ nomePeriodo() }}</h3>
+          <span class="caption muted">Fique de olho em quem está com carga alta para não cansar</span>
+        </div>
+        @for (r of ranking(); track r.membro!.id; let i = $index) {
+          <div class="linha" [title]="r.membro!.nome + ': ' + r.n + ' escala(s)'">
+            <span class="nome row gap-8 center"><span class="pos caption muted">{{ i + 1 }}º</span>{{ r.membro!.nome }}</span>
+            <div class="medidor grow"><i [style.width.%]="r.pct"></i></div>
+            <span class="valor">{{ r.n }}</span>
+            <span class="extra">@if (r.carga) { <span class="badge b-pendente">⚠ carga alta</span> }</span>
+          </div>
+        } @empty {
+          <div class="vazio">Ninguém serviu neste período ainda.</div>
+        }
+      </section>
+
+      <section class="card side">
+        <div class="col gap-4">
+          <h3 class="title">Parados há mais de 30 dias</h3>
+          <span class="caption muted">Estão em alguma equipe, mas não serviram no último mês</span>
+        </div>
+        @for (p of parados().slice(0, 10); track p.membro.id) {
+          <div class="row gap-12 center">
+            <span class="avatar">{{ iniciais(p.membro.nome) }}</span>
+            <span class="col gap-4 grow">
+              <span class="strong">{{ p.membro.nome }}</span>
+              <span class="caption muted">{{ p.times }}</span>
+            </span>
+            @if (p.temFutura) { <span class="badge b-confirmado">já escalado</span> }
+          </div>
+        } @empty {
+          <div class="vazio">Todo mundo das equipes serviu no último mês.</div>
+        }
+        @if (parados().length > 10) { <span class="caption muted">e mais {{ parados().length - 10 }} pessoa(s).</span> }
+      </section>
+    </div>
+
+    <!-- ===== Confiabilidade ===== -->
+    <div class="row stack-md">
+      <section class="card grow">
+        <div class="col gap-4">
+          <h3 class="title">"Não posso ir" por time</h3>
+          <span class="caption muted">{{ recusaGeral() }}% das escalas foram recusadas · {{ nomePeriodo() }} e próximos 30 dias</span>
+        </div>
+        @for (l of recusas(); track l.nome) {
+          <div class="linha" [title]="l.nome + ': ' + l.valor + ' de ' + l.total + ' escalas recusadas'">
+            <span class="nome">{{ l.nome }}</span>
+            <div class="medidor grow"><i [style.width.%]="l.pct"></i></div>
+            <span class="valor">{{ l.pct }}%</span>
+            <span class="caption muted extra">{{ l.valor }}/{{ l.total }}</span>
+          </div>
+        } @empty {
+          <div class="vazio">Sem escalas no período.</div>
+        }
+      </section>
+
+      @let a = antecedencia();
+      <section class="card side kpi">
+        <span class="overline">Antecedência da escala</span>
+        <span class="numero">{{ dias(a.media) }}</span>
+        <span class="caption muted">é quanto, em média, a escala de um time fica completa antes do culto ({{ a.total }} escalas completas)</span>
+        <div class="medidor" [title]="a.comFolga + '% com 3 dias ou mais'"><i [style.width.%]="a.comFolga"></i></div>
+        <span class="caption"><span class="strong">{{ a.comFolga }}%&nbsp;</span><span class="muted">ficaram prontas com 3 dias ou mais de folga</span></span>
+      </section>
+    </div>
+
+    <!-- ===== Por time ===== -->
+    <section class="col gap-12">
+      <h3 class="title">Por time</h3>
+      <div class="times">
+        @for (t of cardsTimes(); track t.dep.id) {
+          <div class="card pad-s">
+            <span class="strong">{{ t.dep.nome }}</span>
+            <span class="caption muted">Coord.: {{ t.coordenador }}</span>
+            <div class="mini-kpis">
+              <div><span class="mini">{{ t.equipe }}</span><span class="caption muted">na equipe</span></div>
+              <div><span class="mini">{{ t.pctVagas === null ? '—' : t.pctVagas + '%' }}</span><span class="caption muted">vagas próx. 30d</span></div>
+              <div><span class="mini">{{ t.pctConf === null ? '—' : t.pctConf + '%' }}</span><span class="caption muted">confirmados</span></div>
+              <div><span class="mini">{{ t.recusa === null ? '—' : t.recusa + '%' }}</span><span class="caption muted">recusas</span></div>
+            </div>
+            @if (t.abertas > 0) { <span class="caption c-warning">{{ t.abertas }} vaga(s) aberta(s) nos próximos 30 dias</span> }
+          </div>
+        }
+      </div>
+    </section>
+  }
+</div>

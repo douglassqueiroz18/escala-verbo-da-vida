@@ -1,0 +1,31 @@
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.kpi { gap: 6px; }
+.numero { font-family: var(--display); font-size: 48px; line-height: 54px; }
+
+/* Medidor: um tom só (laranja), trilho neutro, ponta arredondada */
+.medidor { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; min-width: 60px; }
+.medidor > i { display: block; height: 100%; border-radius: 4px; background: var(--primary); min-width: 2px; }
+
+.linha { display: grid; grid-template-columns: 170px 1fr 48px 92px; align-items: center; gap: 12px; padding: 4px 0; }
+.linha:hover { background: var(--surface-2); border-radius: 8px; }
+.linha .nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linha .valor { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pos { width: 22px; }
+.item { color: var(--text); }
+.item:hover { background: #26262d; }
+
+.times { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.mini-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 4px; }
+.mini-kpis > div { display: flex; flex-direction: column; }
+.mini { font-family: var(--display); font-size: 24px; line-height: 28px; }
+
+@media (max-width: 720px) {
+  .linha { grid-template-columns: 1fr 44px; grid-template-areas: 'nome valor' 'barra barra'; row-gap: 4px; }
+  .linha .nome { grid-area: nome; }
+  .linha .valor { grid-area: valor; }
+  .linha .medidor { grid-area: barra; }
+  .linha .extra { display: none; }
+  .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { padding: 14px; }
+  .numero { font-size: 34px; line-height: 40px; }
+}

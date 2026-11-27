@@ -2,7 +2,7 @@ import { Component, computed, input, signal } from '@angular/core';
 
 export type Tela =
   | 'inicio' | 'programacao' | 'minhas-escalas' | 'montar-escala'
-  | 'equipe' | 'departamentos' | 'eventos' | 'evento-form' | 'pessoas';
+  | 'equipe' | 'departamentos' | 'eventos' | 'evento-form' | 'pessoas' | 'indicadores';
 
 interface Ajuda { titulo: string; resumo: string; passos: string[]; dica?: string }
 
@@ -92,6 +92,18 @@ const AJUDAS: Record<Tela, Ajuda> = {
       'Toque em "Salvar". O evento aparece na Programação para todos.',
     ],
     dica: 'Se o horário bater com outro culto, ninguém consegue ser escalado nos dois.',
+  },
+  indicadores: {
+    titulo: 'Indicadores',
+    resumo: 'Como estão as escalas, as pessoas e os times, em números.',
+    passos: [
+      'No topo, escolha "Este mês" ou "Últimos 3 meses" (vale para pessoas e recusas).',
+      'Vagas preenchidas e confirmações olham sempre os próximos 30 dias.',
+      'Toque num culto em "Escala incompleta" para abrir e completar a escala.',
+      '"Carga alta" marca quem serviu o dobro da média: vale revezar.',
+      '"Parados" são pessoas das equipes que não servem há mais de 30 dias: chame para servir.',
+    ],
+    dica: 'Passe o dedo (ou o mouse) sobre uma barra para ver os números exatos.',
   },
   pessoas: {
     titulo: 'Pessoas e cargos',
