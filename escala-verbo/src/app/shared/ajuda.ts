@@ -95,7 +95,7 @@ const AJUDAS: Record<Tela, Ajuda> = {
   },
   indicadores: {
     titulo: 'Indicadores',
-    resumo: 'Como estão as escalas, as pessoas e os times, em números.',
+    resumo: 'Como estão as escalas, as pessoas e os times, em números. Coordenadores veem só o próprio time.',
     passos: [
       'No topo, escolha "Este mês" ou "Últimos 3 meses" (vale para pessoas e recusas).',
       'Vagas preenchidas e confirmações olham sempre os próximos 30 dias.',

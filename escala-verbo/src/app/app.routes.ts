@@ -54,7 +54,7 @@ export const routes: Routes = [
       },
       {
         path: 'indicadores',
-        canActivate: [cargoGuard((a) => a.acessoGestao())],
+        canActivate: [cargoGuard((a) => a.acessoGestao() || a.acessoCoordenacao())],
         loadComponent: () => import('./pages/indicadores/indicadores').then((m) => m.Indicadores),
       },
       {

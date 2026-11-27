@@ -1,6 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DataService } from '../../core/data.service';
+import { AuthService } from '../../core/auth.service';
 import { Culto, CultoDepartamento, Departamento, Escala, Membro, MembroDepartamento } from '../../core/models';
 import { diaMes, hora, hoje, iniciais, inicioDoDia, semanaCurta, somarDias } from '../../core/datas';
 import { mensagemErro } from '../../core/supabase.service';
@@ -19,6 +20,11 @@ const DIA = 864e5;
 })
 export class Indicadores implements OnInit {
   private data = inject(DataService);
+  private auth = inject(AuthService);
+
+  /** Liderança vê todos os times; o coordenador vê só o(s) time(s) que coordena. */
+  protected visaoGeral = computed(() => this.auth.acessoGestao());
+  protected meusTimes = signal<string[]>([]);
 
   protected periodo = signal<Periodo>('mes');
   protected carregando = signal(true);
@@ -81,7 +87,7 @@ export class Indicadores implements OnInit {
     return {
       vagas, preenchidas, pct: pct(preenchidas, vagas),
       escaladas: esc.length, confirmadas, pctConf: pct(confirmadas, esc.length),
-      cultos: this.futuros().length,
+      cultos: new Set(cob.map((x) => x.culto_id)).size,
     };
   });
 
@@ -153,7 +159,11 @@ export class Indicadores implements OnInit {
       .sort((a, b) => Number(a.temFutura) - Number(b.temFutura) || a.membro.nome.localeCompare(b.membro.nome));
   });
 
-  protected novos = computed(() => this.membros().filter((m) => m.criado_em && m.criado_em >= this.inicioPeriodo()));
+  protected novos = computed(() => {
+    const daEquipe = new Set(this.equipes().map((e) => e.membro_id));
+    return this.membros().filter((m) => m.criado_em && m.criado_em >= this.inicioPeriodo()
+      && (this.visaoGeral() || daEquipe.has(m.id)));
+  });
 
   // ---------- 3. Confiabilidade ----------
   /** % de "Não posso ir" por time (período + próximos 30 dias). */
@@ -234,9 +244,21 @@ export class Indicadores implements OnInit {
         this.data.equipes(),
       ]);
       const ids = cultos.map((c) => c.id);
-      const [escalas, cds] = await Promise.all([this.data.escalasDosCultos(ids), this.data.cultoDepartamentos(ids)]);
-      this.cultos.set(cultos); this.deps.set(deps); this.membros.set(membros);
-      this.equipes.set(equipes); this.escalas.set(escalas); this.cds.set(cds);
+      let [escalas, cds] = await Promise.all([this.data.escalasDosCultos(ids), this.data.cultoDepartamentos(ids)]);
+      let meusDeps = deps;
+      let minhasEquipes = equipes;
+      if (!this.visaoGeral()) {
+        // Coordenador: tudo filtrado para os times que ele coordena
+        const eu = this.auth.membro()?.id;
+        meusDeps = deps.filter((d) => d.coordenador_id === eu);
+        const ok = new Set(meusDeps.map((d) => d.id));
+        escalas = escalas.filter((e) => ok.has(e.departamento_id));
+        cds = cds.filter((x) => ok.has(x.departamento_id));
+        minhasEquipes = equipes.filter((x) => ok.has(x.departamento_id));
+      }
+      this.meusTimes.set(meusDeps.map((d) => d.nome));
+      this.cultos.set(cultos); this.deps.set(meusDeps); this.membros.set(membros);
+      this.equipes.set(minhasEquipes); this.escalas.set(escalas); this.cds.set(cds);
     } catch (e) {
       this.erro.set(mensagemErro(e));
     } finally {

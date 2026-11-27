@@ -1,7 +1,7 @@
 <div class="page">
   <header class="page-header">
     <div class="col gap-4">
-      <span class="overline">Gestão</span>
+      <span class="overline">{{ visaoGeral() ? 'Gestão · todos os times' : 'Coordenação · ' + (meusTimes().join(', ') || 'sem time') }}</span>
       <h1 class="display-l">Indicadores</h1>
       <app-ajuda tela="indicadores" />
     </div>
@@ -15,6 +15,8 @@
 
   @if (carregando()) {
     <div class="carregando">Calculando...</div>
+  } @else if (!visaoGeral() && !meusTimes().length) {
+    <div class="vazio">Você ainda não está definido(a) como coordenador(a) de nenhum time. Peça ao administrador para te escolher em Departamentos.</div>
   } @else {
     <!-- ===== Resumo ===== -->
     @let s = saude();
@@ -39,7 +41,7 @@
       <div class="card kpi">
         <span class="overline">Novos voluntários · {{ nomePeriodo() }}</span>
         <span class="numero">{{ novos().length }}</span>
-        <span class="caption muted">criaram conta no app</span>
+        <span class="caption muted">{{ visaoGeral() ? 'criaram conta no app' : 'entraram na sua equipe' }}</span>
       </div>
     </div>
 
@@ -155,7 +157,7 @@
 
     <!-- ===== Por time ===== -->
     <section class="col gap-12">
-      <h3 class="title">Por time</h3>
+      <h3 class="title">{{ visaoGeral() ? 'Por time' : 'Seu time' }}</h3>
       <div class="times">
         @for (t of cardsTimes(); track t.dep.id) {
           <div class="card pad-s">

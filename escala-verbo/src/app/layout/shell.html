@@ -22,6 +22,9 @@
           <span class="overline">Coordenação</span>
           <a routerLink="/montar-escala" routerLinkActive="ativo">Montar escala</a>
           <a routerLink="/equipe" routerLinkActive="ativo">Minha equipe</a>
+          @if (!auth.acessoGestao()) {
+            <a routerLink="/indicadores" routerLinkActive="ativo">Indicadores do meu time</a>
+          }
         </div>
       }
 
@@ -95,6 +98,9 @@
             <span class="overline">Coordenação</span>
             <a routerLink="/montar-escala" routerLinkActive="ativo" (click)="menuAberto.set(false)">Montar escala</a>
             <a routerLink="/equipe" routerLinkActive="ativo" (click)="menuAberto.set(false)">Minha equipe</a>
+            @if (!auth.acessoGestao()) {
+              <a routerLink="/indicadores" routerLinkActive="ativo" (click)="menuAberto.set(false)">Indicadores do meu time</a>
+            }
           </div>
         }
         @if (auth.acessoGestao()) {
