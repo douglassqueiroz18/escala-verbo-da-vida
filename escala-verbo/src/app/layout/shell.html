@@ -69,8 +69,43 @@
     @if (auth.acessoCoordenacao()) {
       <a routerLink="/montar-escala" routerLinkActive="ativo"><i></i>Montar</a>
     }
-    @if (auth.acessoGestao()) {
-      <a routerLink="/eventos" routerLinkActive="ativo"><i></i>Gestão</a>
-    }
+    <button [class.ativo]="menuAberto()" (click)="menuAberto.set(!menuAberto())"><i></i>Menu</button>
   </nav>
+
+  @if (menuAberto()) {
+    <div class="fundo-menu" (click)="menuAberto.set(false)">
+      <nav class="menu-celular" (click)="$event.stopPropagation()">
+        <div class="usuario">
+          <span class="avatar">{{ iniciais(auth.membro()?.nome) }}</span>
+          <span class="col gap-4 grow">
+            <span class="strong">{{ auth.membro()?.nome }}</span>
+            <span class="caption muted">{{ nomeCargo(auth.cargo()) }}</span>
+          </span>
+          <button class="link" (click)="sair()">Sair</button>
+        </div>
+        <div class="grupo">
+          <span class="overline">Voluntário</span>
+          <a routerLink="/inicio" routerLinkActive="ativo" (click)="menuAberto.set(false)">Início</a>
+          <a routerLink="/programacao" routerLinkActive="ativo" (click)="menuAberto.set(false)">Programação</a>
+          <a routerLink="/minhas-escalas" routerLinkActive="ativo" (click)="menuAberto.set(false)">Minhas escalas</a>
+        </div>
+        @if (auth.acessoCoordenacao()) {
+          <div class="grupo">
+            <span class="overline">Coordenação</span>
+            <a routerLink="/montar-escala" routerLinkActive="ativo" (click)="menuAberto.set(false)">Montar escala</a>
+            <a routerLink="/equipe" routerLinkActive="ativo" (click)="menuAberto.set(false)">Minha equipe</a>
+          </div>
+        }
+        @if (auth.acessoGestao()) {
+          <div class="grupo">
+            <span class="overline">Gestão</span>
+            <a routerLink="/eventos" routerLinkActive="ativo" (click)="menuAberto.set(false)">Eventos</a>
+            <a routerLink="/departamentos" routerLinkActive="ativo" (click)="menuAberto.set(false)">Departamentos</a>
+            <a routerLink="/pessoas" routerLinkActive="ativo" (click)="menuAberto.set(false)">Pessoas e cargos</a>
+          </div>
+        }
+        <button class="como-usar" (click)="menuAberto.set(false); guia.abrir()">? Como usar o app</button>
+      </nav>
+    </div>
+  }
 </div>

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { NotificacoesService } from '../core/notificacoes.service';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
@@ -19,6 +19,7 @@ export class Shell implements OnInit {
   private push = inject(NotificacoesService);
 
   protected cx = inject(ConexaoService);
+  protected menuAberto = signal(false);
   private data = inject(DataService);
   protected horaDados = (t: number) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 

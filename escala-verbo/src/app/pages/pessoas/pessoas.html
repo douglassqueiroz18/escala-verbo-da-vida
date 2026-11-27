@@ -43,7 +43,40 @@
       @if (!auth.podeDefinirCargos()) {
         <span class="caption muted">Só Administrador, Pastor, Líder, Supervisor ou Secretaria mudam cargos. Novas pessoas entram como Voluntário ao criar a conta.</span>
       }
-      <div class="scroll-x">
+      <!-- Celular: um cartão por pessoa -->
+      <div class="so-celular col gap-12">
+        @for (m of lista(); track m.id) {
+          <div class="box col gap-12" [class.inativo]="!m.ativo">
+            <div class="row gap-12 center">
+              <span class="avatar">{{ iniciais(m.nome) }}</span>
+              <span class="col gap-4 grow"><span class="strong">{{ m.nome }}</span><span class="caption muted">{{ m.email }}</span></span>
+            </div>
+            <label class="field"><span>Cargo</span>
+              @if (auth.podeDefinirCargos()) {
+                <select [ngModel]="m.cargo" (ngModelChange)="atualizar(m, { cargo: $event })">
+                  @for (c of CARGOS; track c.valor) { <option [value]="c.valor">{{ c.nome }}</option> }
+                </select>
+              } @else {
+                <span><span class="badge {{ COR_CARGO[m.cargo] }}">{{ nomeCargo(m.cargo) }}</span></span>
+              }
+            </label>
+            @if (auth.podeDefinirCargos() && m.cargo !== 'pastor' && m.cargo !== 'secretaria' && m.cargo !== 'administrador') {
+              <label class="field"><span>Responde a</span>
+                <select [ngModel]="m.superior_id" (ngModelChange)="atualizar(m, { superior_id: $event || null })">
+                  <option [ngValue]="null">—</option>
+                  @for (s of superiores(m); track s.id) { <option [ngValue]="s.id">{{ s.nome }} ({{ nomeCargo(s.cargo) }})</option> }
+                </select>
+              </label>
+            } @else if (m.superior_id) {
+              <span class="caption muted">Responde a: {{ nome(m.superior_id) }}</span>
+            }
+            <span class="caption muted">Times: {{ departamentosDe(m) }}</span>
+          </div>
+        }
+      </div>
+
+      <!-- Computador: tabela -->
+      <div class="scroll-x so-desktop">
         <table class="table">
           <thead><tr>
             <th class="overline">Nome</th><th class="overline">Cargo</th>
