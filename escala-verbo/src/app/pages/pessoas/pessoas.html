@@ -8,6 +8,7 @@
   </header>
 
   @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span>{{ erro() }}</div> }
+  @if (msg()) { <div class="alert alert-ok"><span class="icone">✓</span>{{ msg() }}</div> }
 
   <section class="card">
     <h3 class="title">Hierarquia</h3>
@@ -50,6 +51,7 @@
             <div class="row gap-12 center">
               <span class="avatar">{{ iniciais(m.nome) }}</span>
               <span class="col gap-4 grow"><span class="strong">{{ m.nome }}</span><span class="caption muted">{{ m.email }}</span></span>
+              @if (!m.ativo) { <span class="badge b-neutro">Inativo</span> }
             </div>
             <label class="field"><span>Cargo</span>
               @if (auth.podeDefinirCargos()) {
@@ -71,6 +73,11 @@
               <span class="caption muted">Responde a: {{ nome(m.superior_id) }}</span>
             }
             <span class="caption muted">Times: {{ departamentosDe(m) }}</span>
+            @if (auth.podeDefinirCargos() && m.id !== auth.membro()?.id) {
+              <button class="btn btn-sm" [class.btn-danger]="m.ativo" [class.btn-secondary]="!m.ativo" (click)="alternarAtivo(m)">
+                {{ m.ativo ? 'Desativar pessoa' : 'Reativar pessoa' }}
+              </button>
+            }
           </div>
         }
       </div>
@@ -81,6 +88,7 @@
           <thead><tr>
             <th class="overline">Nome</th><th class="overline">Cargo</th>
             <th class="overline">Departamentos</th><th class="overline">Responde a</th>
+            @if (auth.podeDefinirCargos()) { <th class="overline">Situação</th> }
           </tr></thead>
           <tbody>
             @for (m of lista(); track m.id) {
@@ -111,6 +119,14 @@
                     <span class="caption">{{ nome(m.superior_id) }}</span>
                   }
                 </td>
+                @if (auth.podeDefinirCargos()) {
+                  <td>
+                    @if (m.id !== auth.membro()?.id) {
+                      <button class="link" [class.c-danger]="m.ativo" (click)="alternarAtivo(m)">{{ m.ativo ? 'Desativar' : 'Reativar' }}</button>
+                    }
+                    @if (!m.ativo) { <span class="badge b-neutro">Inativo</span> }
+                  </td>
+                }
               </tr>
             }
           </tbody>

@@ -156,3 +156,16 @@ select option { background: var(--surface); }
   .so-celular { display: flex !important; }
   .so-desktop { display: none !important; }
 }
+
+/* Impressão: só a folha da escala */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff !important; color: #111 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sidebar, .abas, .faixa-offline, .nao-imprimir, .fundo-menu, .ajuda-mobile, app-guia { display: none !important; }
+  .page { padding: 0 !important; gap: 0 !important; }
+}
+
+@media (max-width: 720px) {
+  .alert { flex-wrap: wrap; }
+  .alert > .btn { width: 100%; }
+}

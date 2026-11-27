@@ -98,3 +98,18 @@ export const STATUS_NOME: Record<StatusEscala, string> = {
   confirmado: 'Confirmado',
   recusado: 'Não pode',
 };
+
+export interface Troca {
+  id: string;
+  escala_id: string;
+  solicitante_id: string;
+  substituto_id: string | null;
+  mensagem: string | null;
+  status: 'aberta' | 'aceita' | 'recusada' | 'cancelada';
+  criado_em: string;
+}
+
+export interface TrocaCompleta extends Troca {
+  escala: Escala & { culto: Culto; departamento: { nome: string } };
+  solicitante: { nome: string };
+}

@@ -11,6 +11,7 @@
         <button [class.on]="filtro() === 'culto'" (click)="filtro.set('culto')">Cultos</button>
         <button [class.on]="filtro() === 'evento'" (click)="filtro.set('evento')">Eventos</button>
       </div>
+      <a class="btn btn-secondary" routerLink="/imprimir">🖨️ Escala do mês</a>
       @if (auth.podeCadastrarEvento()) {
         <a class="btn btn-primary" routerLink="/eventos/novo">+ Novo evento</a>
       }

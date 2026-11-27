@@ -27,6 +27,7 @@ export class Pessoas implements OnInit {
   protected deps = signal<Departamento[]>([]);
   protected equipes = signal<MembroDepartamento[]>([]);
   protected erro = signal('');
+  protected msg = signal('');
   protected busca = signal('');
   protected filtroCargo = signal<Cargo | ''>('');
 
@@ -48,7 +49,7 @@ export class Pessoas implements OnInit {
     const ordem = CARGOS.map((x) => x.valor).reverse();
     return this.membros()
       .filter((m) => (!t || m.nome.toLowerCase().includes(t) || m.email.toLowerCase().includes(t)) && (!c || m.cargo === c))
-      .sort((a, b) => ordem.indexOf(a.cargo) - ordem.indexOf(b.cargo) || a.nome.localeCompare(b.nome));
+      .sort((a, b) => Number(b.ativo) - Number(a.ativo) || ordem.indexOf(a.cargo) - ordem.indexOf(b.cargo) || a.nome.localeCompare(b.nome));
   });
 
   /** Quem pode ser superior: alguém acima na hierarquia. */
@@ -90,6 +91,21 @@ export class Pessoas implements OnInit {
 
   nome(id: string | null) {
     return this.membros().find((m) => m.id === id)?.nome ?? '—';
+  }
+
+  async alternarAtivo(m: Membro) {
+    const desativar = m.ativo;
+    if (desativar && !confirm(`Desativar ${m.nome}? A pessoa sai de todas as escalas futuras e para de receber avisos. Dá para reativar depois.`)) return;
+    this.erro.set(''); this.msg.set('');
+    try {
+      const n = await this.data.definirAtivo(m.id, !m.ativo);
+      this.msg.set(desativar
+        ? `${m.nome} foi desativado(a)${n ? ` e saiu de ${n} escala(s) futura(s)` : ''}.`
+        : `${m.nome} foi reativado(a). Lembre de colocar de volta na equipe e nas escalas.`);
+      await this.carregar();
+    } catch (e) {
+      this.erro.set(mensagemErro(e));
+    }
   }
 
   async atualizar(m: Membro, patch: Partial<Membro>) {

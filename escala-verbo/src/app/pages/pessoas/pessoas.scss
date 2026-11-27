@@ -11,4 +11,4 @@
 .inativo { opacity: .5; }
 .permissoes { width: 440px; }
 .permissoes td:not(:first-child), .permissoes th:not(:first-child) { text-align: center; padding: 8px 4px; }
-@media (max-width: 720px) { .filtro { width: 100%; } }
+@media (max-width: 720px) { .filtro { width: 100%; } .permissoes { width: auto; overflow-x: auto; } .permissoes td:not(:first-child), .permissoes th:not(:first-child) { padding: 6px 2px; } }

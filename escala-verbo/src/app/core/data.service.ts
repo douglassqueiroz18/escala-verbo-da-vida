@@ -3,7 +3,7 @@ import { SupabaseService } from './supabase.service';
 import { ConexaoService } from './conexao.service';
 import {
   Culto, CultoDepartamento, Departamento, Escala, EscalaComCulto, Funcao,
-  Indisponibilidade, Membro, MembroDepartamento, StatusEscala,
+  Indisponibilidade, Membro, MembroDepartamento, StatusEscala, TrocaCompleta,
 } from './models';
 
 function ok<T>(r: { data: unknown; error: unknown }): T {
@@ -27,6 +27,10 @@ export class DataService {
   }
   async atualizarMembro(id: string, patch: Partial<Membro>) {
     ok(await this.sb.from('membros').update(patch).eq('id', id));
+  }
+  /** Desativa (tira das escalas futuras) ou reativa. Devolve quantas escalas foram removidas. */
+  async definirAtivo(id: string, ativo: boolean): Promise<number> {
+    return ok(await this.sb.rpc('definir_ativo', { p_membro: id, p_ativo: ativo }));
   }
 
   // ---------- Departamentos ----------
@@ -169,6 +173,27 @@ export class DataService {
     }
   }
 
+  // ---------- Trocas ----------
+  async trocasAbertas(): Promise<TrocaCompleta[]> {
+    return this.cx.comCache('trocas', async () => ok<TrocaCompleta[]>(await this.sb.from('trocas')
+      .select('*, escala:escalas(*, culto:cultos(*), departamento:departamentos(nome)), solicitante:membros!solicitante_id(nome)')
+      .eq('status', 'aberta')))
+      .then((l) => l.filter((t) => t.escala && t.escala.culto.inicio > new Date().toISOString())
+        .sort((a, b) => a.escala.culto.inicio.localeCompare(b.escala.culto.inicio)));
+  }
+  async pedirTroca(escalaId: string, substitutoId: string | null, mensagem: string) {
+    ok(await this.sb.rpc('pedir_troca', { p_escala: escalaId, p_substituto: substitutoId, p_mensagem: mensagem || null }));
+  }
+  async aceitarTroca(id: string) {
+    ok(await this.sb.rpc('aceitar_troca', { p_troca: id }));
+  }
+  async recusarTroca(id: string) {
+    ok(await this.sb.rpc('recusar_troca', { p_troca: id }));
+  }
+  async cancelarTroca(id: string) {
+    ok(await this.sb.rpc('cancelar_troca', { p_troca: id }));
+  }
+
   // ---------- Primeiro acesso ----------
   async existeAdministrador(): Promise<boolean> {
     return ok(await this.sb.rpc('existe_administrador'));
@@ -181,6 +206,9 @@ export class DataService {
   async minhasIndisponibilidades(membroId: string): Promise<Indisponibilidade[]> {
     return this.cx.comCache('indisp:' + membroId, async () =>
       ok(await this.sb.from('indisponibilidades').select('*').eq('membro_id', membroId).order('data')));
+  }
+  async indisponiveisEntre(de: string, ate: string): Promise<Indisponibilidade[]> {
+    return ok(await this.sb.from('indisponibilidades').select('*').gte('data', de).lte('data', ate));
   }
   async indisponiveisNaData(data: string): Promise<Indisponibilidade[]> {
     return ok(await this.sb.from('indisponibilidades').select('*').eq('data', data));

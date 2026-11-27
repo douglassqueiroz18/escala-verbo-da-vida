@@ -2,7 +2,8 @@ import { Component, computed, input, signal } from '@angular/core';
 
 export type Tela =
   | 'inicio' | 'programacao' | 'minhas-escalas' | 'montar-escala'
-  | 'equipe' | 'departamentos' | 'eventos' | 'evento-form' | 'pessoas' | 'indicadores';
+  | 'equipe' | 'departamentos' | 'eventos' | 'evento-form' | 'pessoas' | 'indicadores'
+  | 'perfil' | 'imprimir' | 'montar-mes';
 
 interface Ajuda { titulo: string; resumo: string; passos: string[]; dica?: string }
 
@@ -34,6 +35,8 @@ const AJUDAS: Record<Tela, Ajuda> = {
     resumo: 'Todas as vezes em que você foi escalado(a).',
     passos: [
       '"Próximas" mostra o que vem pela frente. "Histórico", o que já passou.',
+      'Não vai poder? Toque em "🔄 Pedir troca": escolha um colega (ou a equipe toda). Quem aceitar assume a sua escala.',
+      'Quando alguém te pedir troca, o pedido aparece no topo desta tela para você aceitar.',
       'Toque em "Confirmar presença" em cada escala pendente.',
       'Se não puder, toque em "Não posso ir", escreva o motivo e confirme. Seu coordenador verá.',
       'Em "Dias que não posso servir", escolha a data e toque em "Adicionar".',
@@ -49,6 +52,7 @@ const AJUDAS: Record<Tela, Ajuda> = {
       'Ao lado, escolha a função e toque na pessoa. Ela entra na escala na hora.',
       'Para tirar alguém, toque no ✕ ao lado do nome.',
       'Toque em "Avisar equipe no WhatsApp" para mandar a escala pronta no grupo.',
+      'Para o mês inteiro de uma vez, use "Montar o mês".',
     ],
     dica: 'Em vermelho = já serve em outro time no mesmo horário (bloqueado). Apagado = avisou que não pode nesse dia. "Copiar escala anterior" repete a do último culto igual.',
   },
@@ -92,6 +96,36 @@ const AJUDAS: Record<Tela, Ajuda> = {
       'Toque em "Salvar". O evento aparece na Programação para todos.',
     ],
     dica: 'Se o horário bater com outro culto, ninguém consegue ser escalado nos dois.',
+  },
+  perfil: {
+    titulo: 'Meu perfil',
+    resumo: 'Seus dados, seus times, avisos e agenda.',
+    passos: [
+      'Corrija seu nome e coloque seu WhatsApp para o coordenador falar com você.',
+      'Veja em quais times você está.',
+      'Ative as notificações neste aparelho.',
+      'Toque em "Colocar minhas escalas na agenda" para baixar todas de uma vez.',
+    ],
+  },
+  imprimir: {
+    titulo: 'Escala do mês',
+    resumo: 'A escala do mês inteiro, pronta para imprimir, salvar em PDF ou mandar no grupo.',
+    passos: [
+      'Escolha o mês e, se quiser, um time só.',
+      'Toque em "Imprimir / salvar PDF". No celular, escolha "Salvar como PDF" na impressora.',
+      '"Copiar para WhatsApp" copia a escala em texto, pronta para colar no grupo.',
+    ],
+  },
+  'montar-mes': {
+    titulo: 'Montar o mês',
+    resumo: 'Monte a escala de todos os cultos do mês de uma vez, para um time.',
+    passos: [
+      'Escolha o mês e o seu time.',
+      'Toque em "Sugerir automaticamente": o app preenche as vagas revezando a equipe.',
+      'As sugestões aparecem tracejadas. Tire as que não quiser (✕) e toque em "Salvar sugestões".',
+      'Também dá para adicionar pessoa por pessoa em cada culto.',
+    ],
+    dica: 'A sugestão respeita conflitos de horário e os dias que cada um avisou que não pode, e dá prioridade a quem serviu menos no mês.',
   },
   indicadores: {
     titulo: 'Indicadores',

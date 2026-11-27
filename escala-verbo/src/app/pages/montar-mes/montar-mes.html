@@ -1,0 +1,104 @@
+<div class="page">
+  <header class="page-header">
+    <div class="col gap-4">
+      <span class="overline">Coordenação</span>
+      <h1 class="display-l">Montar o mês</h1>
+      <app-ajuda tela="montar-mes" />
+    </div>
+    <div class="acoes">
+      <select class="input" [ngModel]="mes()" (ngModelChange)="mes.set($event); mudar()">
+        @for (m of meses; track m.valor) { <option [value]="m.valor">{{ m.nome }}</option> }
+      </select>
+      <select class="input" [ngModel]="depId()" (ngModelChange)="depId.set($event); sugestoes.set([])">
+        @for (d of meusDeps(); track d.id) { <option [value]="d.id">{{ d.nome }}</option> }
+      </select>
+    </div>
+  </header>
+
+  @if (carregando()) {
+    <div class="carregando">Carregando...</div>
+  } @else if (!meusDeps().length) {
+    <div class="vazio">Você não coordena nenhum time ainda.</div>
+  } @else {
+    <div class="row gap-12 wrap center barra">
+      <span class="caption muted grow">
+        {{ dep()?.nome }} · {{ equipe().length }} na equipe ·
+        <span [class.c-warning]="resumo().abertas > 0">{{ resumo().abertas }} vaga(s) aberta(s)</span> de {{ resumo().vagas }} no mês
+      </span>
+      <a class="btn btn-ghost btn-sm" routerLink="/imprimir">🖨️ Ver para imprimir</a>
+      @if (sugestoes().length) {
+        <button class="btn btn-ghost btn-sm" (click)="sugestoes.set([])">Descartar sugestões</button>
+        <button class="btn btn-primary btn-sm" (click)="salvarSugestoes()" [disabled]="salvando()">
+          {{ salvando() ? 'Salvando...' : 'Salvar ' + sugestoes().length + ' sugestão(ões)' }}
+        </button>
+      } @else {
+        <button class="btn btn-primary btn-sm" (click)="sugerir()" [disabled]="!equipe().length">✨ Sugerir automaticamente</button>
+      }
+    </div>
+
+    @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span><span class="grow">{{ erro() }}</span><button class="link" (click)="erro.set('')">Fechar</button></div> }
+    @if (msg()) { <div class="alert alert-ok"><span class="icone">✓</span><span class="grow">{{ msg() }}</span><button class="link" (click)="msg.set('')">Fechar</button></div> }
+    @if (!equipe().length) {
+      <div class="alert alert-info"><span class="icone">i</span>Ninguém na equipe de {{ dep()?.nome }} ainda. Adicione pessoas em “Minha equipe”.</div>
+    }
+
+    <section class="card lista">
+      @for (l of linhas(); track l.culto.id) {
+        <div class="culto" [class.passado]="l.passado">
+          <div class="quando">
+            <span class="dia">{{ semanaCurta(l.culto.inicio) }} {{ diaMes(l.culto.inicio) }}</span>
+            <span class="caption muted">{{ hora(l.culto.inicio) }} · {{ l.culto.titulo }}</span>
+            <span class="caption" [class.c-warning]="l.escalados.length + l.sugeridos.length < l.vagas" [class.c-success]="l.escalados.length + l.sugeridos.length >= l.vagas">
+              {{ l.escalados.length + l.sugeridos.length }}/{{ l.vagas }} vagas
+            </span>
+          </div>
+          <div class="pessoas">
+            @for (e of l.escalados; track e.id) {
+              <span class="chip" [title]="STATUS_NOME[e.status]">
+                <span class="ponto b-{{ e.status }}"></span>{{ nomeDe(e.membro_id) }} · {{ e.funcao }}
+                @if (!l.passado) { <button (click)="remover(e)" title="Tirar">×</button> }
+              </span>
+            }
+            @for (s of l.sugeridos; track $index) {
+              <span class="chip sugestao" title="Sugestão (ainda não salva)">
+                ✨ {{ nomeDe(s.membro_id) }} · {{ s.funcao }}
+                <button (click)="tirarSugestao(s)" title="Tirar sugestão">×</button>
+              </span>
+            }
+            @if (!l.passado && !sugestoes().length && l.escalados.length < l.vagas && equipe().length) {
+              @let x = escolhaDe(l.culto.id);
+              <span class="adicionar">
+                <select [(ngModel)]="x.membro">
+                  <option value="">+ pessoa…</option>
+                  @for (m of equipe(); track m.id) {
+                    @let imp = impedimento(m.id, l.culto, []);
+                    <option [value]="m.id" [disabled]="!!imp">{{ m.nome }}{{ imp ? ' (' + imp + ')' : ' · ' + (contagem().get(m.id) ?? 0) + 'x no mês' }}</option>
+                  }
+                </select>
+                @if (funcoesDoDep().length) {
+                  <select [(ngModel)]="x.funcao">
+                    @for (f of funcoesDoDep(); track f) { <option [value]="f">{{ f }}</option> }
+                  </select>
+                }
+                <button class="btn btn-secondary btn-sm" (click)="adicionar(l.culto)" [disabled]="!x.membro">Adicionar</button>
+              </span>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="vazio">Nenhum culto deste mês precisa de {{ dep()?.nome }}. Confira as vagas em Departamentos ou nos eventos.</div>
+      }
+    </section>
+
+    @if (equipe().length) {
+      <section class="card">
+        <h3 class="title">Quantas vezes cada um serve no mês</h3>
+        <div class="row gap-8 wrap">
+          @for (m of equipe(); track m.id) {
+            <span class="chip">{{ m.nome.split(' ')[0] }} <span class="strong">{{ contagem().get(m.id) ?? 0 }}x</span></span>
+          }
+        </div>
+      </section>
+    }
+  }
+</div>

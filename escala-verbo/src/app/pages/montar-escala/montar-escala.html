@@ -6,6 +6,7 @@
       <app-ajuda tela="montar-escala" />
     </div>
     <div class="acoes">
+      <a class="btn btn-ghost" routerLink="/montar-mes">Montar o mês</a>
       <button class="btn btn-ghost" (click)="copiarAnterior()" [disabled]="!atual()">Copiar escala anterior</button>
       <button class="btn btn-primary" (click)="avisarEquipe()" [disabled]="!atual()">Avisar equipe no WhatsApp</button>
     </div>
@@ -57,7 +58,7 @@
                 <span class="avatar">{{ iniciais(nome(e.membro_id)) }}</span>
                 <span class="col gap-4 grow">
                   <span class="strong">{{ nome(e.membro_id) }}</span>
-                  <span class="caption muted">{{ e.funcao }}</span>
+                  <span class="caption muted">{{ e.funcao }}@if (comTroca().has(e.id)) { <span class="c-primary-2"> · 🔄 pediu troca</span> }</span>
                 </span>
                 <span class="badge b-{{ e.status }}">{{ STATUS_NOME[e.status] }}</span>
                 @if (d.editavel) {

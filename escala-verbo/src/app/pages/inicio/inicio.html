@@ -32,6 +32,14 @@
       <button class="btn btn-primary btn-sm" (click)="app.instalar()">Instalar app</button>
     </div>
   }
+  @if (pedidosTroca()) {
+    <a class="alert alert-info" style="color: var(--text)" routerLink="/minhas-escalas" fragment="trocas">
+      <span class="icone">🔄</span>
+      <span class="grow"><span class="strong">{{ pedidosTroca() }} pedido(s) de troca</span>
+        <span class="caption muted"> · alguém da sua equipe precisa de cobertura</span></span>
+      <span class="caption c-primary-2">Ver →</span>
+    </a>
+  }
   <app-ativar-notificacoes />
 
   @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span>{{ erro() }}</div> }

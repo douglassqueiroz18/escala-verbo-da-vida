@@ -135,3 +135,14 @@ npx supabase functions deploy notificar --no-verify-jwt --use-api --project-ref 
 Cada pessoa toca em **Ativar notificações** no Início. No iPhone, o app precisa estar instalado na Tela de Início.
 
 Peças: `supabase/functions/notificar` (envia), `public/sw.js` (recebe no celular), migração `..._notificacoes.sql` (gatilhos + agendador a cada 15 min).
+
+---
+
+## Recursos para voluntários e coordenadores
+
+- **Troca de escala:** em Minhas escalas, "🔄 Pedir troca" para um colega ou para a equipe; quem aceita assume a escala (o banco confere conflito de horário). Pedidos aparecem no topo de Minhas escalas e no Início, com aviso no celular.
+- **Meu perfil:** nome, WhatsApp, times, avisos e agenda.
+- **Agenda:** "📅 Agenda" em cada escala (Google Agenda no Android, arquivo .ics no iPhone) ou todas de uma vez.
+- **Escala do mês:** Programação › "🖨️ Escala do mês" para imprimir, salvar em PDF ou copiar para o WhatsApp.
+- **Montar o mês:** o coordenador monta todos os cultos do mês; "✨ Sugerir automaticamente" reveza a equipe respeitando conflitos e indisponibilidades.
+- **Desativar pessoa:** em Pessoas e cargos; tira a pessoa das escalas futuras e para os avisos (dá para reativar).

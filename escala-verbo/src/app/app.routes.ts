@@ -19,6 +19,13 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       { path: 'inicio', loadComponent: () => import('./pages/inicio/inicio').then((m) => m.Inicio) },
       { path: 'programacao', loadComponent: () => import('./pages/programacao/programacao').then((m) => m.Programacao) },
+      { path: 'imprimir', loadComponent: () => import('./pages/imprimir/imprimir').then((m) => m.Imprimir) },
+      {
+        path: 'montar-mes',
+        canActivate: [cargoGuard((a) => a.acessoCoordenacao())],
+        loadComponent: () => import('./pages/montar-mes/montar-mes').then((m) => m.MontarMes),
+      },
+      { path: 'perfil', loadComponent: () => import('./pages/perfil/perfil').then((m) => m.Perfil) },
       { path: 'minhas-escalas', loadComponent: () => import('./pages/minhas-escalas/minhas-escalas').then((m) => m.MinhasEscalas) },
       {
         path: 'montar-escala',

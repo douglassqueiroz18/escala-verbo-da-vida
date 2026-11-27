@@ -25,6 +25,7 @@ export class Inicio implements OnInit {
   protected erro = signal('');
   protected escalas = signal<EscalaComCulto[]>([]);
   protected semana = signal<Culto[]>([]);
+  protected pedidosTroca = signal(0);
   /** true quando a igreja ainda não tem Pastor nem Secretaria */
   protected semAdmin = signal(false);
   protected app = inject(InstalarService);
@@ -64,6 +65,7 @@ export class Inicio implements OnInit {
         this.data.existeAdministrador().catch(() => true),
       ]);
       this.semAdmin.set(!temAdmin);
+      this.contarTrocas(id, esc);
       this.escalas.set(esc);
       this.semana.set(sem);
     } catch (e) {
@@ -71,6 +73,16 @@ export class Inicio implements OnInit {
     } finally {
       this.carregando.set(false);
     }
+  }
+
+  private async contarTrocas(eu: string, minhas: EscalaComCulto[]) {
+    try {
+      const [trocas, equipes] = await Promise.all([this.data.trocasAbertas(), this.data.equipes()]);
+      const times = new Set(equipes.filter((x) => x.membro_id === eu).map((x) => x.departamento_id));
+      const cultos = new Set(minhas.map((e) => e.culto_id));
+      this.pedidosTroca.set(trocas.filter((t) => t.solicitante_id !== eu && (t.substituto_id === eu
+        || (!t.substituto_id && times.has(t.escala.departamento_id) && !cultos.has(t.escala.culto_id)))).length);
+    } catch { /* sem internet */ }
   }
 
   async assumir() {

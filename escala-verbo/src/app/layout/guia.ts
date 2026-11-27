@@ -36,6 +36,12 @@ const VOLUNTARIO: Passo[] = [
     botao: 'Ver minhas escalas',
   },
   {
+    titulo: 'Não vai poder? Peça troca',
+    texto: 'Em "Minhas escalas", toque em "🔄 Pedir troca" e escolha um colega do time (ou a equipe toda). Quem aceitar assume sua escala, e você e o coordenador são avisados.',
+    rota: '/minhas-escalas',
+    botao: 'Ver minhas escalas',
+  },
+  {
     titulo: 'Avise os dias em que não pode',
     texto: 'Vai viajar ou trabalhar? Em "Minhas escalas", adicione a data em "Dias que não posso servir". O coordenador vê isso antes de montar a escala.',
     rota: '/minhas-escalas',
@@ -59,6 +65,12 @@ const COORDENADOR: Passo[] = [
   {
     titulo: 'Avise a equipe',
     texto: 'Depois de montar, toque em "Avisar equipe no WhatsApp": a mensagem com a escala fica pronta para mandar no grupo. Use "Copiar escala anterior" para ganhar tempo.',
+  },
+  {
+    titulo: 'Monte o mês inteiro de uma vez',
+    texto: 'Em "Montar o mês", escolha o mês e toque em "Sugerir automaticamente": o app preenche as vagas revezando a equipe, respeitando conflitos e indisponibilidades. Revise e salve.',
+    rota: '/montar-mes',
+    botao: 'Montar o mês',
   },
 ];
 

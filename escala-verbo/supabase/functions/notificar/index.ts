@@ -105,6 +105,64 @@ async function avisarRecusa(id: string) {
   );
 }
 
+// ---------- Trocas ----------
+interface Troca { id: string; escala_id: string; solicitante_id: string; substituto_id: string | null; mensagem: string | null }
+
+async function troca(id: string) {
+  const { data: t } = await sb.from('trocas').select('*').eq('id', id).maybeSingle();
+  if (!t) return null;
+  const e = await escala((t as Troca).escala_id);
+  if (!e) return null;
+  const { data: sol } = await sb.from('membros').select('nome').eq('id', (t as Troca).solicitante_id).maybeSingle();
+  return { t: t as Troca, e, solicitante: (sol?.nome as string) ?? 'Alguém' };
+}
+
+async function avisarPedidoTroca(id: string) {
+  const x = await troca(id);
+  if (!x || new Date(x.e.culto.inicio) < new Date()) return 0;
+  if (!(await marcar(x.e.id, 'troca:' + id))) return 0;
+  let destinos: string[];
+  if (x.t.substituto_id) {
+    destinos = [x.t.substituto_id];
+  } else {
+    // todo mundo da equipe do time, menos quem pediu e quem já serve nesse culto
+    const { data: ref } = await sb.from('escalas').select('departamento_id, culto_id').eq('id', x.e.id).single();
+    const { data: eq } = await sb.from('membro_departamentos').select('membro_id').eq('departamento_id', ref!.departamento_id);
+    const { data: noCulto } = await sb.from('escalas').select('membro_id').eq('culto_id', ref!.culto_id);
+    const ocupados = new Set((noCulto ?? []).map((r) => r.membro_id));
+    const { data: ativos } = await sb.from('membros').select('id').eq('ativo', true);
+    const ativosSet = new Set((ativos ?? []).map((r) => r.id));
+    destinos = (eq ?? []).map((r) => r.membro_id).filter((m) => m !== x.t.solicitante_id && !ocupados.has(m) && ativosSet.has(m));
+  }
+  const nome = x.solicitante.split(' ')[0];
+  const msg = x.t.mensagem ? ` "${x.t.mensagem}"` : '';
+  let total = 0;
+  for (const d of destinos) {
+    total += await enviar(d, `${nome} pediu troca 🔄`,
+      `${x.e.departamento.nome} · ${x.e.funcao} · ${x.e.culto.titulo}, ${quando(x.e.culto.inicio)} às ${hora(x.e.culto.inicio)}. Pode cobrir?${msg}`,
+      `${SITE}/minhas-escalas#trocas`);
+  }
+  return total;
+}
+
+async function avisarTrocaAceita(id: string) {
+  const x = await troca(id);
+  if (!x || !x.t.substituto_id) return 0;
+  if (!(await marcar(x.e.id, 'troca_ok:' + id))) return 0;
+  const { data: sub } = await sb.from('membros').select('nome').eq('id', x.t.substituto_id).maybeSingle();
+  const substituto = ((sub?.nome as string) ?? 'Alguém').split(' ')[0];
+  const quandoTxt = `${x.e.culto.titulo}, ${quando(x.e.culto.inicio)} às ${hora(x.e.culto.inicio)}`;
+  let total = await enviar(x.t.solicitante_id, `${substituto} aceitou sua troca ✅`,
+    `Você está liberado(a) de ${x.e.departamento.nome} · ${x.e.funcao} em ${quandoTxt}.`, `${SITE}/minhas-escalas`);
+  const coord = x.e.departamento.coordenador_id;
+  if (coord && coord !== x.t.substituto_id && coord !== x.t.solicitante_id) {
+    total += await enviar(coord, 'Troca na escala 🔄',
+      `${substituto} vai substituir ${x.solicitante.split(' ')[0]} em ${x.e.departamento.nome} · ${x.e.funcao} (${quandoTxt}).`,
+      `${SITE}/montar-escala`);
+  }
+  return total;
+}
+
 /** Escalas (não recusadas) de cultos que começam entre de e ate. */
 async function escalasEntre(de: string, ate: string): Promise<EscalaCompleta[]> {
   const { data: cultos } = await sb.from('cultos').select('id').gt('inicio', de).lte('inicio', ate);
@@ -167,6 +225,8 @@ Deno.serve(async (req) => {
     if (corpo.tipo === 'nova' && corpo.escala_id) enviados = await avisarNova(corpo.escala_id);
     else if (corpo.tipo === 'recusa' && corpo.escala_id) enviados = await avisarRecusa(corpo.escala_id);
     else if (corpo.tipo === 'lembretes') enviados = await lembretes();
+    else if (corpo.tipo === 'troca_pedido' && corpo.troca_id) enviados = await avisarPedidoTroca(corpo.troca_id);
+    else if (corpo.tipo === 'troca_aceita' && corpo.troca_id) enviados = await avisarTrocaAceita(corpo.troca_id);
     return Response.json({ ok: true, enviados });
   } catch (e) {
     console.error(e);

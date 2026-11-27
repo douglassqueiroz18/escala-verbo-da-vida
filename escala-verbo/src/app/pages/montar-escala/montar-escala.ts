@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { DataService } from '../../core/data.service';
 import {
@@ -20,7 +20,7 @@ import { AjudaTela } from '../../shared/ajuda';
 
 @Component({
   selector: 'app-montar-escala',
-  imports: [FormsModule, AjudaTela],
+  imports: [FormsModule, AjudaTela, RouterLink],
   templateUrl: './montar-escala.html',
   styleUrl: './montar-escala.scss',
 })
@@ -44,6 +44,8 @@ export class MontarEscala implements OnInit {
   protected equipes = signal<MembroDepartamento[]>([]);
   protected funcoes = signal<Funcao[]>([]);
   protected indisponiveis = signal<Indisponibilidade[]>([]);
+  /** escalas com pedido de troca aberto */
+  protected comTroca = signal<Set<string>>(new Set());
 
   protected carregando = signal(true);
   protected alerta = signal<{ titulo: string; texto: string } | null>(null);
@@ -143,12 +145,14 @@ export class MontarEscala implements OnInit {
   private async recarregarCulto() {
     const c = this.atual();
     if (!c) return;
-    const [cds, escalas, sobre, indisp] = await Promise.all([
+    const [cds, escalas, sobre, indisp, trocas] = await Promise.all([
       this.data.cultoDepartamentos([c.id]),
       this.data.escalasDosCultos([c.id]),
       this.data.cultosSobrepostos(c.inicio, c.fim),
       this.data.indisponiveisNaData(isoDia(c.inicio)),
+      this.data.trocasAbertas().catch(() => []),
     ]);
+    this.comTroca.set(new Set(trocas.map((t) => t.escala_id)));
     const outros = sobre.filter((x) => x.id !== c.id);
     const escOutros = await this.data.escalasDosCultos(outros.map((x) => x.id));
     this.cds.set(cds);
