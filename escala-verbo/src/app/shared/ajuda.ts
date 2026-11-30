@@ -63,6 +63,7 @@ const AJUDAS: Record<Tela, Ajuda> = {
       'Em "Funções", adicione os papéis do time (ex.: Vocal, Câmera, Sala 4–7 anos).',
       'Em "Equipe", escolha uma pessoa na lista e toque em "Adicionar".',
       'Só quem está na equipe aparece para ser escalado em Montar escala.',
+      'Toque em "📲 Convidar para o time": o WhatsApp abre com um link. Quem criar conta por ele já entra na sua equipe (vale 7 dias).',
     ],
     dica: 'A pessoa só aparece na lista depois de criar a conta no app. Mande o link para ela!',
   },

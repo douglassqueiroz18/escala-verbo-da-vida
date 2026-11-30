@@ -38,6 +38,11 @@
         }
       </p>
 
+      @if (timeConvite()) {
+        <div class="alert alert-info"><span class="icone">🙌</span>
+          <span>Você foi convidado(a) para a equipe de <span class="strong">{{ timeConvite() }}</span>. Crie sua conta ou entre, e você já entra no time.</span>
+        </div>
+      }
       @if (erro()) { <div class="alert alert-danger"><span class="icone">!</span><span>{{ erro() }}</span></div> }
       @if (aviso()) { <div class="alert alert-ok"><span class="icone">✓</span><span>{{ aviso() }}</span></div> }
 

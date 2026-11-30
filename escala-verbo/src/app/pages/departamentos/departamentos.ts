@@ -122,6 +122,21 @@ export class Departamentos implements OnInit {
   delFuncao(f: Funcao) {
     this.executar(() => this.data.removerFuncao(f.id));
   }
+  /** Link de convite pelo WhatsApp: quem criar conta por ele já entra neste time. */
+  async convidar(d: Departamento) {
+    this.erro.set(''); this.msg.set('');
+    try {
+      const codigo = await this.data.criarConvite(d.id);
+      const link = `${location.origin}/convite/${codigo}`;
+      const texto = `Oi! Você foi convidado(a) para servir na equipe de *${d.nome}* da Verbo da Vida Três Lagoas 🙌\n\nCrie sua conta por este link (vale 7 dias):\n${link}`;
+      try { await navigator.clipboard.writeText(link); } catch { /* sem permissão */ }
+      window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
+      this.msg.set(`Link de convite para ${d.nome} copiado: ${link}`);
+    } catch (e) {
+      this.erro.set(mensagemErro(e));
+    }
+  }
+
   addMembro(d: Departamento) {
     const id = this.novoMembro[d.id];
     if (!id) return;

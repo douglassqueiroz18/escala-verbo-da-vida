@@ -113,3 +113,15 @@ export interface TrocaCompleta extends Troca {
   escala: Escala & { culto: Culto; departamento: { nome: string } };
   solicitante: { nome: string };
 }
+
+export interface Convite {
+  id: string;
+  codigo: string;
+  departamento_id: string;
+  expira_em: string;
+  usos: number;
+  ativo: boolean;
+}
+
+/** Guarda o convite enquanto a pessoa cria a conta / entra. */
+export const CHAVE_CONVITE = 'convite-pendente';

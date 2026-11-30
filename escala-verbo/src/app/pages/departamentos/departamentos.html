@@ -63,7 +63,10 @@
             </form>
           }
 
-          <span class="overline">Equipe ({{ equipeDe(d).length }})</span>
+          <div class="row between center">
+            <span class="overline">Equipe ({{ equipeDe(d).length }})</span>
+            @if (equipe) { <button class="btn btn-primary btn-sm" (click)="convidar(d)">📲 Convidar para o time</button> }
+          </div>
           <div class="col gap-8">
             @for (m of equipeDe(d); track m.id) {
               <div class="row center gap-12">

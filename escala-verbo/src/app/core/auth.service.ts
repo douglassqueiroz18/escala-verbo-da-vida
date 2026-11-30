@@ -107,11 +107,12 @@ export class AuthService {
     return this.sb.auth.signInWithPassword({ email, password: senha });
   }
 
-  cadastrar(nome: string, email: string, senha: string) {
+  cadastrar(nome: string, email: string, senha: string, convite: string | null = null) {
     return this.sb.auth.signUp({
       email,
       password: senha,
-      options: { data: { nome }, emailRedirectTo: window.location.origin + '/inicio' },
+      // o convite vai junto: a pessoa entra na equipe já na criação da conta
+      options: { data: convite ? { nome, convite } : { nome }, emailRedirectTo: window.location.origin + '/inicio' },
     });
   }
 

@@ -3,7 +3,7 @@ import { SupabaseService } from './supabase.service';
 import { ConexaoService } from './conexao.service';
 import {
   Culto, CultoDepartamento, Departamento, Escala, EscalaComCulto, Funcao,
-  Indisponibilidade, Membro, MembroDepartamento, StatusEscala, TrocaCompleta,
+  Convite, Indisponibilidade, Membro, MembroDepartamento, StatusEscala, TrocaCompleta,
 } from './models';
 
 function ok<T>(r: { data: unknown; error: unknown }): T {
@@ -171,6 +171,24 @@ export class DataService {
         this.cx.tirarDaFila(r.id); // escala apagada ou sem permissão: descarta
       }
     }
+  }
+
+  // ---------- Convites ----------
+  async criarConvite(departamentoId: string): Promise<string> {
+    return ok(await this.sb.rpc('criar_convite', { p_departamento: departamentoId }));
+  }
+  async convitesAtivos(): Promise<Convite[]> {
+    return ok(await this.sb.from('convites').select('*').eq('ativo', true).gt('expira_em', new Date().toISOString()));
+  }
+  async cancelarConvite(id: string) {
+    ok(await this.sb.rpc('cancelar_convite', { p_id: id }));
+  }
+  async infoConvite(codigo: string): Promise<{ time_nome: string; valido: boolean } | null> {
+    const l = ok<{ time_nome: string; valido: boolean }[]>(await this.sb.rpc('info_convite', { p_codigo: codigo }));
+    return l[0] ?? null;
+  }
+  async usarConvite(codigo: string): Promise<string> {
+    return ok(await this.sb.rpc('usar_convite', { p_codigo: codigo }));
   }
 
   // ---------- Trocas ----------

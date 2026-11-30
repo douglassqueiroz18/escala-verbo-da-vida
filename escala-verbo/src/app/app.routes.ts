@@ -8,6 +8,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/login/login').then((m) => m.Login),
   },
   {
+    path: 'convite/:codigo',
+    loadComponent: () => import('./pages/login/convite').then((m) => m.ConviteEntrada),
+  },
+  {
     path: 'nova-senha',
     loadComponent: () => import('./pages/login/nova-senha').then((m) => m.NovaSenha),
   },

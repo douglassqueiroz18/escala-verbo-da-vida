@@ -62,6 +62,12 @@
         }
       </div>
     }
+    @if (avisoConvite(); as a) {
+      <div class="faixa-offline" [class.ok]="a.ok">
+        <span>{{ a.texto }}</span>
+        <button class="link" (click)="avisoConvite.set(null)">Fechar</button>
+      </div>
+    }
     @if (auth.membro() && !auth.membro()!.ativo) {
       <div class="page"><div class="vazio">
         <h2 class="display-m">Conta desativada</h2>
